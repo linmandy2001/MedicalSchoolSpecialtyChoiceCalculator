@@ -126,7 +126,7 @@ export function Home({ visited, go, weights, top }: Props) {
           <div className="flex-1 p-3">
             <p className="text-lg font-semibold tracking-tight">Loan calculator &amp; cheat sheet</p>
             <p className="mt-1 text-sm text-neutral-600">
-              Enter what you owe and see the age each specialty pays off its loans, hits $1M net worth, and where it stands at 50.
+              Enter what you owe and see the age each specialty pays off its loans, hits $1M net worth, and where it stands at retirement (65).
             </p>
             <span className="mt-3 inline-block text-sm font-medium text-neutral-900 group-hover:underline">Open →</span>
           </div>

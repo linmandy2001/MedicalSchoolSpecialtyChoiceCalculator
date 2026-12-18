@@ -7,7 +7,6 @@ import { HatSays } from "../magic/HatSays";
 import { NetWorthChart } from "./NetWorthChart";
 
 const END_AGE = DEFAULT_LOAN_INPUTS.endAge;
-const CHART_END_AGE = 50;
 const KEYS = Object.keys(TRAINING_YEARS).filter((k) => SALARY_USD[k]);
 
 interface Props {
@@ -17,7 +16,7 @@ interface Props {
   suggested?: string;
 }
 
-type SortKey = "name" | "years" | "salary" | "debt" | "payoff" | "million" | "at50";
+type SortKey = "name" | "years" | "salary" | "debt" | "payoff" | "million" | "atRetire";
 
 /** Number input that lets the student type freely and commits valid numbers. */
 function NumberField(props: {
@@ -89,7 +88,8 @@ export function Loans({ value, onChange, suggested }: Props) {
 
   const projection = useMemo(() => projectLoans(inputs, years, salary), [inputs, years, salary]);
   const millionAge = ageWhenNetWorthReaches(projection, 1_000_000);
-  const chartPoints = projection.points.filter((p) => p.age <= Math.max(CHART_END_AGE, value.gradAge + years + 8));
+  // The chart runs to retirement at 65.
+  const chartPoints = projection.points;
 
   const rows = useMemo(
     () =>
@@ -102,7 +102,7 @@ export function Loans({ value, onChange, suggested }: Props) {
           debt: p.debtAtAttending,
           payoff: p.payoffAge,
           million: ageWhenNetWorthReaches(p, 1_000_000),
-          at50: netWorthAt(p, 50) ?? 0,
+          atRetire: netWorthAt(p, END_AGE) ?? 0,
         };
       }),
     [inputs],
@@ -255,7 +255,7 @@ export function Loans({ value, onChange, suggested }: Props) {
               ["Loans paid off at", projection.payoffAge === null ? `After ${END_AGE}` : `Age ${formatAge(projection.payoffAge, END_AGE)}`],
               ["Owed when training ends", formatMoney(projection.debtAtAttending)],
               ["First $1M net worth", millionAge === null ? `After ${END_AGE}` : `Age ${formatAge(millionAge, END_AGE)}`],
-              ["Net worth at 50", formatMoney(netWorthAt(projection, 50) ?? 0)],
+              [`Net worth at ${END_AGE}`, formatMoney(netWorthAt(projection, END_AGE) ?? 0)],
             ].map(([label, v]) => (
               <div key={label} className="rounded-2xl bg-neutral-50 p-3 ring-1 ring-black/5">
                 <dt className="text-xs text-neutral-500">{label}</dt>
@@ -294,7 +294,7 @@ export function Loans({ value, onChange, suggested }: Props) {
                 <Th k="debt" className="text-right">Owed after training</Th>
                 <Th k="payoff" className="text-right">Loans paid off</Th>
                 <Th k="million" className="text-right">$1M net worth</Th>
-                <Th k="at50" className="text-right">Net worth at 50</Th>
+                <Th k="atRetire" className="text-right">{`Net worth at ${END_AGE}`}</Th>
               </tr>
             </thead>
             <tbody>
@@ -312,7 +312,7 @@ export function Loans({ value, onChange, suggested }: Props) {
                     <td className="px-3 py-2 text-right tabular-nums">{formatMoney(r.debt)}</td>
                     <td className="px-3 py-2 text-right font-semibold tabular-nums">{r.payoff === null ? `After ${END_AGE}` : `Age ${formatAge(r.payoff, END_AGE)}`}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{r.million === null ? `After ${END_AGE}` : `Age ${formatAge(r.million, END_AGE)}`}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{formatMoney(r.at50)}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{formatMoney(r.atRetire)}</td>
                   </tr>
                 );
               })}
