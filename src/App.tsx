@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CRITERIA, rankSpecialties, type Weights } from "./scoring";
-import { DEFAULT_SPECIALTIES, DEFAULT_WEIGHTS, type Specialty } from "./defaults";
+import { DEFAULT_SPECIALTIES, DEFAULT_WEIGHTS, withData, type Specialty } from "./defaults";
 import { DEFAULT_ADVANCED, toConfig, type AdvancedState } from "./advanced";
 import { useLocalStorage } from "./useLocalStorage";
 import { Backdrop } from "./magic/Backdrop";
@@ -42,7 +42,9 @@ function useScene() {
 
 export default function App() {
   const [weights, setWeights] = useLocalStorage<Weights>("sc.weights.v1", DEFAULT_WEIGHTS, hasAllCriteria);
-  const [specialties, setSpecialties] = useLocalStorage<Specialty[]>("sc.specialties.v1", DEFAULT_SPECIALTIES, isSpecialties);
+  const [storedSpecialties, setSpecialties] = useLocalStorage<Specialty[]>("sc.specialties.v1", DEFAULT_SPECIALTIES, isSpecialties);
+  // Salary always comes from real-world data where we have it.
+  const specialties = useMemo(() => withData(storedSpecialties), [storedSpecialties]);
   const [advanced, setAdvanced] = useLocalStorage<AdvancedState>("sc.advanced.v1", DEFAULT_ADVANCED, isAdvanced);
   const [visited, setVisited] = useLocalStorage<SceneId[]>("sc.visited.v1", [], isSceneList);
   const [scene, go] = useScene();

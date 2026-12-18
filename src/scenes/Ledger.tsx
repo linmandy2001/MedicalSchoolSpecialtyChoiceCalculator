@@ -3,6 +3,7 @@ import { CRITERIA, type CriterionKey } from "../scoring";
 import { CRITERION_META } from "../criteria";
 import type { Specialty } from "../defaults";
 import { RoomFrame } from "./RoomFrame";
+import { formatUsdK, SALARY_RATING_RANGE, SALARY_SOURCE, SALARY_USD } from "../data/salary";
 
 interface Props {
   specialties: Specialty[];
@@ -55,12 +56,23 @@ export function Ledger({ specialties, onChange, onReset }: Props) {
     <RoomFrame
       eyebrow="Door II"
       title="The Ledger"
-      hatLine="This dusty ledger was scribbled by students before you, so trust it only as far as you would trust gossip in the common room. Cross out and rewrite anything. And Passion? Only you can fill that column."
+      hatLine="This dusty ledger was scribbled by students before you, so trust it only as far as you would trust gossip in the common room. Cross out and rewrite most of it. The gold Salary column is different: those figures come from a real survey of physicians' pay. And Passion? Only you can fill that column."
     >
       <div className="parchment ledger mx-auto max-w-4xl rounded-2xl p-3 sm:p-6">
         <div className="mb-4 rounded-lg border border-wax/40 bg-wax/10 p-3 text-ink-900">
           <strong className="font-display tracking-wide text-wax">Editable guesses, not facts.</strong> The sample ratings are rough and
           subjective. Change any number to match what you learn on rotations and from mentors. Passion starts at 5 everywhere.
+        </div>
+
+        <div className="mb-4 rounded-lg border border-gold-500/50 bg-gold-400/10 p-3 text-ink-900">
+          <strong className="font-display tracking-wide text-gold-600">Salary comes from real data.</strong> Each specialty's average
+          pay is from the{" "}
+          <a href={SALARY_SOURCE.url} target="_blank" rel="noreferrer" className="text-wax underline decoration-dotted">
+            {SALARY_SOURCE.name}
+          </a>
+          . {SALARY_SOURCE.detail} It is converted to a rating where 1 ={" "}
+          {formatUsdK(SALARY_RATING_RANGE.low)} or less and 10 = {formatUsdK(SALARY_RATING_RANGE.high)} or more, and it can't be edited.
+          Specialties you add yourself get a salary you rate.
         </div>
 
         <dl className="mb-4 grid gap-x-6 gap-y-1 text-sm text-ink-700 sm:grid-cols-2">
@@ -101,11 +113,27 @@ export function Ledger({ specialties, onChange, onReset }: Props) {
                       className="w-40 rounded border border-transparent bg-transparent px-1 py-1 text-lg italic hover:border-ink-500/30 focus:border-wax sm:w-64"
                     />
                   </th>
-                  {CRITERIA.map((k) => (
-                    <td key={k} className="px-1 py-1 text-center">
-                      <RatingCell value={s.ratings[k]} label={`${s.name}, ${CRITERION_META[k].label}`} onCommit={(n) => setRating(s.id, k, n)} />
-                    </td>
-                  ))}
+                  {CRITERIA.map((k) => {
+                    const pay = k === "salary" && s.dataKey ? SALARY_USD[s.dataKey] : undefined;
+                    return (
+                      <td key={k} className="px-1 py-1 text-center">
+                        {pay ? (
+                          <span
+                            className="inline-flex h-11 w-14 flex-col items-center justify-center rounded-md bg-gold-400/15 leading-tight ring-1 ring-gold-500/40"
+                            title={`${formatUsdK(pay.usd)} average (${SALARY_SOURCE.name}). Fixed from data.`}
+                          >
+                            <span className="text-lg tabular-nums">{s.ratings.salary.toFixed(1)}</span>
+                            <span className="text-[0.7rem] tabular-nums text-ink-500">
+                              {formatUsdK(pay.usd)}
+                              <span className="sr-only"> average salary, from data, not editable</span>
+                            </span>
+                          </span>
+                        ) : (
+                          <RatingCell value={s.ratings[k]} label={`${s.name}, ${CRITERION_META[k].label}`} onCommit={(n) => setRating(s.id, k, n)} />
+                        )}
+                      </td>
+                    );
+                  })}
                   <td className="px-1 py-1 text-center">
                     <button
                       type="button"

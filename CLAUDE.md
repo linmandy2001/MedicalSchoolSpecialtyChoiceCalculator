@@ -19,6 +19,7 @@ Vite + React + TypeScript + Tailwind. No backend. State in localStorage. Deploy 
 ## Screens
 1. **Weights.** One slider per criterion. Show live percentages that always total 100%. Use `normalizeWeights` from scoring.ts.
 2. **Ratings.** Grid of specialties (rows) by criteria (columns), editable. Pre-fill about 20 specialties with sample ratings, clearly labeled as editable defaults, not facts.
+   - **Salary is fixed from real data** (`src/data/salary.ts`, Doximity 2026 Physician Compensation Report, converted with `salaryToRating`, $250k = 1, $625k+ = 10). Not editable for the default specialties; editable for specialties the student adds. Cite the source on screen. Update the figures yearly when a new report comes out.
 3. **Results.** Ranked list from `rankSpecialties`. Show each total (0-100) and a per-criterion breakdown bar so students see why a specialty ranked where it did. Show excluded specialties in a separate section below, with the `reasons` text.
 4. **Advanced (optional room before Results, all toggles off by default).** Toggles that feed the `config` argument:
    - Must-have filter, for example "Lifestyle at least 7, unless Salary is 10". Maps to `filters`.
