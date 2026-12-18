@@ -5,7 +5,6 @@ import type { Specialty } from "../defaults";
 import type { AdvancedState } from "../advanced";
 import { prefersReducedMotion } from "../magic/useTypewriter";
 import { RoomFrame } from "./RoomFrame";
-import { Grimoire } from "./Grimoire";
 
 type Ranked = Specialty & { result: ScoreResult };
 
@@ -13,7 +12,7 @@ interface Props {
   ranked: Ranked[];
   weights: Weights;
   advanced: AdvancedState;
-  onAdvancedChange: (a: AdvancedState) => void;
+  onEditRules: () => void;
 }
 
 function BreakdownBar({ result, name, dark = false }: { result: ScoreResult; name: string; dark?: boolean }) {
@@ -54,7 +53,7 @@ const SPARKS = Array.from({ length: 18 }, (_, i) => {
 });
 
 /** Step 3: the hat ponders, then announces the ranking. */
-export function Ceremony({ ranked, weights, advanced, onAdvancedChange }: Props) {
+export function Ceremony({ ranked, weights, advanced, onEditRules }: Props) {
   const [phase, setPhase] = useState<"pondering" | "revealed">("pondering");
   const [round, setRound] = useState(0);
 
@@ -83,13 +82,13 @@ export function Ceremony({ ranked, weights, advanced, onAdvancedChange }: Props)
     phase === "pondering"
       ? `Hmm, let me see. Oh, I sense a strong pull toward ${CRITERION_META[topValue].epithet}. Yes, yes, I can feel it. And what else is rattling about in there...`
       : !winner
-        ? "Not one specialty survives your must-haves! Open the Grimoire and loosen your rules, then let me try again."
+        ? "Not one specialty survives your must-haves! Return to the Grimoire and loosen your rules, then let me try again."
         : close
           ? `It was close, very close, but I have decided. ${runnerUp.name} called to you nearly as loudly, mind you.`
           : `I have decided, and the hat is never shy. Behold your calling!`;
 
   return (
-    <RoomFrame eyebrow="Door III" title="The Matching Ceremony" hatLine={hatLine} pondering={phase === "pondering"}>
+    <RoomFrame eyebrow="Door IV" title="The Matching Ceremony" hatLine={hatLine} pondering={phase === "pondering"}>
       <div aria-live="polite" className="mx-auto max-w-3xl">
         {phase === "pondering" ? (
           <div className="flex flex-col items-center gap-4 py-10 text-center">
@@ -135,7 +134,14 @@ export function Ceremony({ ranked, weights, advanced, onAdvancedChange }: Props)
             not career advice. Talk with mentors and residents, and trust what you learn on rotations.
           </p>
 
-          <Grimoire value={advanced} onChange={onAdvancedChange} />
+          <p className="text-center text-sm text-ink-700">
+            {advanced.filtersEnabled || advanced.salaryCurveEnabled
+              ? "Your Grimoire rules are in effect."
+              : "Judged by your weights alone. No Grimoire rules are set."}{" "}
+            <button type="button" onClick={onEditRules} className="text-wax underline decoration-dotted">
+              {advanced.filtersEnabled || advanced.salaryCurveEnabled ? "Change rules" : "Add rules"}
+            </button>
+          </p>
 
           {passing.length > 0 && (
             <section aria-labelledby="rank-heading">

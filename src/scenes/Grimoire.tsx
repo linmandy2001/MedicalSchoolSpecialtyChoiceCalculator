@@ -1,4 +1,3 @@
-import { useId, useState } from "react";
 import { CRITERIA, MANDY_STYLE_CONFIG, type CriterionKey } from "../scoring";
 import { CRITERION_META } from "../criteria";
 import { blankFilter, DEFAULT_ADVANCED, fromConfig, type AdvancedState, type FilterForm } from "../advanced";
@@ -38,10 +37,8 @@ function Rating({ value, onChange, label }: { value: number; onChange: (n: numbe
   );
 }
 
-/** Advanced options, collapsed by default: must-have filters, salary threshold curve, and the preset. */
+/** Advanced options (optional room before the ceremony): must-have filters, salary threshold curve, and the preset. */
 export function Grimoire({ value, onChange }: Props) {
-  const [open, setOpen] = useState(false);
-  const panelId = useId();
   const set = (patch: Partial<AdvancedState>) => onChange({ ...value, ...patch });
   const setFilter = (id: string, patch: Partial<FilterForm>) =>
     set({ filters: value.filters.map((f) => (f.id === id ? { ...f, ...patch } : f)) });
@@ -50,30 +47,23 @@ export function Grimoire({ value, onChange }: Props) {
 
   return (
     <section className="mx-auto max-w-3xl">
-      <h2>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => setOpen((o) => !o)}
-          className="group flex w-full items-center gap-4 rounded-xl border-2 border-[#2a1607] bg-gradient-to-br from-[#5a2b18] via-[#4a2213] to-[#2c130a] px-4 py-3 text-left shadow-[0_12px_30px_-10px_rgba(0,0,0,0.8),inset_0_0_0_3px_rgba(201,154,46,0.35)]"
+      <div
+          className="flex w-full items-center gap-4 rounded-t-xl border-2 border-[#2a1607] bg-gradient-to-br from-[#5a2b18] via-[#4a2213] to-[#2c130a] px-4 py-3 text-left shadow-[0_12px_30px_-14px_rgba(60,30,10,0.6),inset_0_0_0_3px_rgba(201,154,46,0.35)]"
         >
           <span
             aria-hidden="true"
-            className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-gold-500 bg-gradient-to-b from-gold-300 to-gold-600 text-lg text-[#2c130a] transition-transform ${open ? "rotate-90" : ""}`}
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-gold-500 bg-gradient-to-b from-gold-300 to-gold-600 text-lg text-[#2c130a]"
           >
-            {open ? "🗝" : "🔒"}
+            🗝
           </span>
-          <span className="flex-1">
-            <span className="font-display block text-lg font-bold tracking-wide text-gold-200">The Locked Grimoire</span>
-            <span className="block text-sm italic text-parchment-200/80">Advanced rules: must-haves, a salary threshold, and a preset</span>
-          </span>
+          <div className="flex-1">
+            <h2 className="font-display block text-lg font-bold tracking-wide text-gold-200">Rules of Judgment</h2>
+            <span className="block text-sm italic text-parchment-200/80">Optional. Leave everything unticked to judge by your weights alone.</span>
+          </div>
           {active && <span className="font-display rounded-full bg-gold-400/20 px-2.5 py-0.5 text-xs tracking-widest text-gold-200">ACTIVE</span>}
-          <span aria-hidden="true" className={`text-gold-300 transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
-        </button>
-      </h2>
+      </div>
 
-      <div id={panelId} hidden={!open} className="parchment mt-2 space-y-6 rounded-xl p-4 sm:p-6">
+      <div className="parchment space-y-6 rounded-b-xl p-4 sm:p-6">
         <p className="italic text-ink-700">
           Normally the hat simply adds up your weighted ratings. These older spells change how it judges.
         </p>

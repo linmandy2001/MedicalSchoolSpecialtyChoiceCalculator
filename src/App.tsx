@@ -10,6 +10,7 @@ import { Hall } from "./scenes/Hall";
 import { Scales } from "./scenes/Scales";
 import { Ledger } from "./scenes/Ledger";
 import { Ceremony } from "./scenes/Ceremony";
+import { GrimoireRoom } from "./scenes/GrimoireRoom";
 import { ROOMS, SCENE_IDS, type SceneId } from "./scenes/scenes";
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
@@ -81,16 +82,16 @@ export default function App() {
             <span className="font-fancy gold-text text-lg">The Matching Hat</span>
           </button>
           <nav aria-label="Castle map">
-            <ol className="flex items-center gap-0.5 text-xs sm:gap-1 sm:text-sm">
+            <ol className="flex flex-wrap items-center gap-0.5 text-xs sm:gap-1 sm:text-sm">
               {[{ id: "hall" as SceneId, short: "Hall" }, ...ROOMS.map((r) => ({ id: r.id as SceneId, short: r.short }))].map(
                 (s, i) => (
                   <li key={s.id} className="flex items-center gap-1">
-                    {i > 0 && <span aria-hidden="true" className="text-gold-600">·</span>}
+                    {i > 0 && <span aria-hidden="true" className="hidden text-gold-600 sm:inline">·</span>}
                     <button
                       type="button"
                       onClick={() => go(s.id)}
                       aria-current={scene === s.id ? "page" : undefined}
-                      className={`font-display rounded-full px-2 py-1 tracking-wide sm:px-2.5 transition-colors ${
+                      className={`font-display rounded-full px-1.5 py-1 tracking-wide sm:px-2.5 transition-colors ${
                         scene === s.id ? "bg-gold-400/30 text-ink-900" : "text-ink-500 hover:text-ink-900"
                       }`}
                     >
@@ -107,7 +108,8 @@ export default function App() {
           {scene === "hall" && <Hall visited={visited} go={go} />}
           {scene === "scales" && <Scales weights={weights} onChange={setWeights} onReset={() => setWeights(DEFAULT_WEIGHTS)} />}
           {scene === "ledger" && <Ledger specialties={specialties} onChange={setSpecialties} onReset={() => setSpecialties(DEFAULT_SPECIALTIES)} />}
-          {scene === "ceremony" && <Ceremony ranked={ranked} weights={weights} advanced={advanced} onAdvancedChange={setAdvanced} />}
+          {scene === "grimoire" && <GrimoireRoom value={advanced} onChange={setAdvanced} />}
+          {scene === "ceremony" && <Ceremony ranked={ranked} weights={weights} advanced={advanced} onEditRules={() => go("grimoire")} />}
         </main>
 
         {roomIndex >= 0 && (
