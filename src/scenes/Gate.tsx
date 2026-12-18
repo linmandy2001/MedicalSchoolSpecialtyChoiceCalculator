@@ -16,7 +16,7 @@ export function Gate({ onEnter }: { onEnter: () => void }) {
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-6 sm:py-10 text-center">
-      <p className="font-display text-xs uppercase tracking-[0.4em] text-gold-600 sm:text-sm">St. Galen's Academy of Medicine &amp; Mysteries</p>
+      <p className="font-display text-xs uppercase tracking-[0.4em] text-gold-600 sm:text-sm">St. Lin's Academy of Medicine &amp; Mysteries</p>
       <h1 className="font-fancy gold-text mt-3 text-[2.1rem] leading-tight drop-shadow sm:text-6xl">The Matching Hat</h1>
       <p className="mt-3 max-w-md text-base sm:text-lg text-ink-700">
         A specialty chooser for medical students. Step inside, tell the old hat what you value, and let it name your calling.
