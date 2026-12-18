@@ -38,12 +38,12 @@
 html {
   font-family: var(--font-body);
   font-size: 18px;
-  background: var(--color-night-950);
-  color: var(--color-parchment-100);
+  background: #fdfbf6;
+  color: var(--color-ink-900);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-gold-300);
+  outline: 2px solid var(--color-wax);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -56,18 +56,18 @@ html {
 .parchment {
   color: var(--color-ink-900);
   background:
-    radial-gradient(ellipse at 20% 10%, rgb(255 255 255 / 0.55), transparent 55%),
-    radial-gradient(ellipse at 85% 90%, rgb(160 110 40 / 0.18), transparent 60%),
-    radial-gradient(ellipse at 50% 50%, transparent 60%, rgb(120 80 30 / 0.22)),
-    var(--color-parchment-100);
+    radial-gradient(ellipse at 15% 0%, rgb(255 255 255 / 0.8), transparent 55%),
+    radial-gradient(ellipse at 90% 100%, rgb(201 154 46 / 0.10), transparent 60%),
+    radial-gradient(ellipse at 50% 50%, transparent 70%, rgb(160 115 45 / 0.10)),
+    #fcf5e4;
   box-shadow:
-    0 0 0 1px rgb(120 85 40 / 0.35),
-    0 18px 40px -12px rgb(0 0 0 / 0.65),
-    inset 0 0 40px rgb(140 95 40 / 0.18);
+    0 0 0 1px rgb(160 120 60 / 0.28),
+    0 10px 28px -14px rgb(90 60 20 / 0.35),
+    inset 0 0 30px rgb(201 154 46 / 0.08);
 }
 
 .gold-text {
-  background: linear-gradient(180deg, #fff3c9 0%, #f1d68a 40%, #c99a2e 100%);
+  background: linear-gradient(180deg, #d9a93c 0%, #b07f1c 45%, #7a5410 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -87,11 +87,12 @@ html {
 .btn-ghost {
   font-family: var(--font-display);
   letter-spacing: 0.06em;
-  color: var(--color-gold-300);
-  border: 1px solid rgb(228 189 90 / 0.5);
+  color: #6e4c0e;
+  background: rgb(255 255 255 / 0.7);
+  border: 1px solid rgb(156 118 32 / 0.55);
   transition: background 0.15s, color 0.15s;
 }
-.btn-ghost:hover { background: rgb(228 189 90 / 0.12); color: var(--color-gold-200); }
+.btn-ghost:hover { background: rgb(241 214 138 / 0.35); color: var(--color-ink-900); }
 
 /* Range sliders */
 input[type="range"].magic {
@@ -134,7 +135,9 @@ input[type="range"].magic::-moz-range-thumb {
 @keyframes hat-blink { 0%,94%,100% { transform: scaleY(1); } 97% { transform: scaleY(0.15); } }
 
 /* ---------- Backdrop ---------- */
-@keyframes twinkle { 0%,100% { opacity: 0.25; } 50% { opacity: 1; } }
+@keyframes twinkle { 0%,100% { opacity: 0.15; transform: scale(0.7); } 50% { opacity: 0.9; transform: scale(1); } }
+@keyframes drift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
+.cloud { animation: drift var(--d, 40s) ease-in-out infinite alternate; }
 @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
 @keyframes flicker {
   0%,100% { transform: scale(1) rotate(-2deg); opacity: 1; }

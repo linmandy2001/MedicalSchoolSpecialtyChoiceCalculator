@@ -29,15 +29,15 @@ export function Scales({ weights, onChange, onReset }: Props) {
           return (
             <div key={k} className="flex flex-col items-center">
               <div className="h-3 w-5 rounded-t-sm bg-[#6b4524] ring-1 ring-black/40" />
-              <div className="relative h-28 w-12 overflow-hidden rounded-b-[999px] rounded-t-lg border-2 border-parchment-200/70 bg-white/5 shadow-[inset_0_0_12px_rgba(255,255,255,0.15)] sm:h-36 sm:w-14">
+              <div className="relative h-28 w-12 overflow-hidden rounded-b-[999px] rounded-t-lg border-2 border-ink-500/40 bg-white/70 shadow-[inset_0_0_12px_rgba(120,85,40,0.15)] sm:h-36 sm:w-14">
                 <div
                   className="absolute inset-x-0 bottom-0 transition-[height] duration-500 ease-out"
                   style={{ height: `${fill}%`, background: `linear-gradient(180deg, ${meta.hex}cc, ${meta.hex})`, boxShadow: `0 0 18px ${meta.hex}` }}
                 />
-                <div className="absolute left-1.5 top-2 h-2/3 w-1.5 rounded-full bg-white/25" />
+                <div className="absolute left-1.5 top-2 h-2/3 w-1.5 rounded-full bg-white/50" />
               </div>
-              <span className="font-display mt-2 text-lg font-bold text-gold-200 tabular-nums">{percents[k]}%</span>
-              <span className="text-xs text-parchment-200/80">{meta.short}</span>
+              <span className="font-display mt-2 text-lg font-bold text-ink-900 tabular-nums">{percents[k]}%</span>
+              <span className="text-xs text-ink-500">{meta.short}</span>
             </div>
           );
         })}

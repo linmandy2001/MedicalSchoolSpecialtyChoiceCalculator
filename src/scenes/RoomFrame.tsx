@@ -13,7 +13,7 @@ export function RoomFrame({ eyebrow, title, hatLine, pondering, children }: Prop
   return (
     <section aria-labelledby="room-title" className="space-y-8">
       <header className="text-center">
-        <p className="font-display text-xs uppercase tracking-[0.4em] text-gold-400/80">{eyebrow}</p>
+        <p className="font-display text-xs uppercase tracking-[0.4em] text-gold-600">{eyebrow}</p>
         <h1 id="room-title" className="font-fancy gold-text mt-2 text-3xl sm:text-5xl" tabIndex={-1} data-scene-heading>
           {title}
         </h1>

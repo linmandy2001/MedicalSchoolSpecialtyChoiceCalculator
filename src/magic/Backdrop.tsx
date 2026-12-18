@@ -8,14 +8,21 @@ function rng(seed: number) {
   };
 }
 
-/** Night sky, twinkling stars and floating candles. Purely decorative. */
+const CLOUDS = [
+  { left: "-10%", top: "6%", w: "45%", h: "18%", o: 0.7, d: 45 },
+  { left: "60%", top: "2%", w: "50%", h: "16%", o: 0.6, d: 55 },
+  { left: "20%", top: "55%", w: "40%", h: "14%", o: 0.45, d: 50 },
+  { left: "70%", top: "70%", w: "45%", h: "18%", o: 0.5, d: 60 },
+];
+
+/** White sky, twinkling stars and floating candles. Purely decorative. */
 export function Backdrop({ candles = true }: { candles?: boolean }) {
   const { stars, lights } = useMemo(() => {
     const r = rng(42);
-    const stars = Array.from({ length: 90 }, () => ({
+    const stars = Array.from({ length: 40 }, () => ({
       left: r() * 100,
-      top: r() * 70,
-      size: r() < 0.85 ? 1.5 : 2.5,
+      top: r() * 90,
+      size: r() < 0.8 ? 8 : 12,
       d: 2 + r() * 4,
       delay: r() * 4,
     }));
@@ -36,21 +43,29 @@ export function Backdrop({ candles = true }: { candles?: boolean }) {
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_-10%,#2c2768_0%,#14123a_40%,#08071a_80%)]" />
-      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/60 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-b from-white via-[#fdfbf6] to-[#f5ecda]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_-5%,rgba(246,215,140,0.45)_0%,rgba(246,215,140,0.12)_35%,transparent_65%)]" />
+      {CLOUDS.map((c, i) => (
+        <div
+          key={i}
+          className="cloud absolute rounded-full bg-[#e9e4f2] blur-3xl"
+          style={{ left: c.left, top: c.top, width: c.w, height: c.h, opacity: c.o, ["--d" as string]: `${c.d}s` }}
+        />
+      ))}
       {stars.map((s, i) => (
         <span
           key={i}
-          className="star absolute rounded-full bg-gold-200"
+          className="star absolute leading-none text-gold-500"
           style={{
             left: `${s.left}%`,
             top: `${s.top}%`,
-            width: s.size,
-            height: s.size,
+            fontSize: s.size,
             ["--d" as string]: `${s.d}s`,
             ["--delay" as string]: `${s.delay}s`,
           }}
-        />
+        >
+          ✦
+        </span>
       ))}
       {candles &&
         lights.map((c, i) => (
@@ -62,7 +77,7 @@ export function Backdrop({ candles = true }: { candles?: boolean }) {
             <div style={{ transform: `scale(${c.scale})` }} className="flex flex-col items-center opacity-80">
               <div className="flame h-6 w-3.5" />
               <div className="h-1 w-px bg-black/70" />
-              <div className="h-12 w-3 rounded-sm bg-gradient-to-r from-[#d9cdb0] via-[#fbf5e3] to-[#bfb08f] shadow-[0_0_14px_rgba(255,200,100,0.35)]" />
+              <div className="h-12 w-3 rounded-sm bg-gradient-to-r from-[#e3d2a8] via-[#fff9ea] to-[#cbb88e] shadow-[0_0_10px_rgba(220,170,80,0.35)] ring-1 ring-[#cdb98c]/50" />
             </div>
           </div>
         ))}

@@ -17,7 +17,7 @@ export function Hall({ visited, go }: Props) {
   return (
     <div className="space-y-10">
       <header className="text-center">
-        <p className="font-display text-xs uppercase tracking-[0.4em] text-gold-400/80">You have entered</p>
+        <p className="font-display text-xs uppercase tracking-[0.4em] text-gold-600">You have entered</p>
         <h1 className="font-fancy gold-text mt-2 text-3xl sm:text-5xl" tabIndex={-1} data-scene-heading>
           The Great Hall
         </h1>
@@ -36,7 +36,7 @@ export function Hall({ visited, go }: Props) {
                 <button
                   type="button"
                   onClick={() => go(room.id)}
-                  className="arch-door group relative flex h-full w-full flex-col items-center rounded-t-[999px] border-2 border-gold-600/70 bg-gradient-to-b from-[#3a2a1a] via-[#2a1c10] to-[#1a1109] px-5 pb-6 pt-14 text-center shadow-[0_20px_40px_-12px_rgba(0,0,0,0.8)]"
+                  className="arch-door group relative flex h-full w-full flex-col items-center rounded-t-[999px] border-2 border-gold-600/70 bg-gradient-to-b from-[#3a2a1a] via-[#2a1c10] to-[#1a1109] px-5 pb-6 pt-14 text-center shadow-[0_20px_40px_-16px_rgba(60,35,10,0.6)]"
                 >
                   <span className="absolute left-1/2 top-3 -translate-x-1/2 text-3xl text-gold-300 drop-shadow" aria-hidden="true">
                     {room.glyph}

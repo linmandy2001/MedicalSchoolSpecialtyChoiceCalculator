@@ -91,7 +91,7 @@ export default function App() {
                       onClick={() => go(s.id)}
                       aria-current={scene === s.id ? "page" : undefined}
                       className={`font-display rounded-full px-2 py-1 tracking-wide sm:px-2.5 transition-colors ${
-                        scene === s.id ? "bg-gold-400/20 text-gold-200" : "text-parchment-200/70 hover:text-gold-200"
+                        scene === s.id ? "bg-gold-400/30 text-ink-900" : "text-ink-500 hover:text-ink-900"
                       }`}
                     >
                       {s.short}

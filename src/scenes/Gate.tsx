@@ -16,15 +16,15 @@ export function Gate({ onEnter }: { onEnter: () => void }) {
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-6 sm:py-10 text-center">
-      <p className="font-display text-xs uppercase tracking-[0.4em] text-gold-400/80 sm:text-sm">St. Galen's Academy of Medicine &amp; Mysteries</p>
+      <p className="font-display text-xs uppercase tracking-[0.4em] text-gold-600 sm:text-sm">St. Galen's Academy of Medicine &amp; Mysteries</p>
       <h1 className="font-fancy gold-text mt-3 text-[2.1rem] leading-tight drop-shadow sm:text-6xl">The Matching Hat</h1>
-      <p className="mt-3 max-w-md text-base sm:text-lg text-parchment-200/90">
+      <p className="mt-3 max-w-md text-base sm:text-lg text-ink-700">
         A specialty chooser for medical students. Step inside, tell the old hat what you value, and let it name your calling.
       </p>
 
       <div className={`relative mt-6 sm:mt-10 ${opening ? "gate-open" : ""}`}>
         {/* Stone arch */}
-        <div className="relative rounded-t-[999px] bg-gradient-to-b from-[#4a4560] to-[#25223a] p-3 shadow-[0_30px_60px_-10px_rgba(0,0,0,0.8)] sm:p-4">
+        <div className="relative rounded-t-[999px] bg-gradient-to-b from-[#e2dacb] to-[#b3a68e] p-3 shadow-[0_30px_60px_-20px_rgba(90,60,20,0.45)] sm:p-4">
           <div className="relative h-52 w-44 overflow-hidden rounded-t-[999px] bg-black sm:h-96 sm:w-80">
             {/* Light beyond the doors */}
             <div className="gate-glow absolute inset-0 flex items-end justify-center bg-[radial-gradient(ellipse_at_50%_80%,#ffe7a3_0%,#e4a945_35%,#3a1f05_80%)]">
@@ -52,13 +52,13 @@ export function Gate({ onEnter }: { onEnter: () => void }) {
             ))}
           </div>
         </div>
-        <div className="mx-auto h-3 w-[110%] -translate-x-[4.5%] rounded bg-[#2a2740]" />
+        <div className="mx-auto h-3 w-[110%] -translate-x-[4.5%] rounded bg-[#b3a68e]" />
       </div>
 
       <button type="button" onClick={enter} className="btn-gold mt-6 rounded-full sm:mt-10 px-8 py-3 text-lg" autoFocus>
         Push open the doors
       </button>
-      <p className="mt-4 text-sm text-parchment-200/60">Everything you enter stays in this browser.</p>
+      <p className="mt-4 text-sm text-ink-500">Everything you enter stays in this browser.</p>
     </div>
   );
 }

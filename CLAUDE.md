@@ -33,7 +33,7 @@ Vite + React + TypeScript + Tailwind. No backend. State in localStorage. Deploy 
 - Add a short note on the Results screen that rankings come from the student's own inputs and are a decision aid, not advice.
 
 ## Design
-Original wizard-academy theme (no Harry Potter names, crests or marks). The student pushes open a castle gate, enters the Great Hall, and visits three rooms: Chamber of Scales (weights), The Ledger (ratings), The Matching Ceremony (results). Mortimer, the Matching Hat, narrates each room and announces the top specialty. Advanced options live in "The Locked Grimoire" on the Ceremony screen. Scenes use URL hashes (`#hall`, `#scales`, `#ledger`, `#ceremony`). Respect `prefers-reduced-motion`.
+Original wizard-academy theme (no Harry Potter names, crests or marks). The student pushes open a castle gate, enters the Great Hall, and visits three rooms: Chamber of Scales (weights), The Ledger (ratings), The Matching Ceremony (results). Mortimer, the Matching Hat, narrates each room and announces the top specialty. Advanced options live in "The Locked Grimoire" on the Ceremony screen. Scenes use URL hashes (`#hall`, `#scales`, `#ledger`, `#ceremony`). Light theme: white sky with a warm glow, faint clouds and gold sparkles; text in ink and deep gold. Respect `prefers-reduced-motion`.
 
 ## Later (do not build yet)
 More economics concepts: diminishing marginal utility, opportunity cost of training years, risk-adjusted value, indifference points ("what would it take to change your mind").

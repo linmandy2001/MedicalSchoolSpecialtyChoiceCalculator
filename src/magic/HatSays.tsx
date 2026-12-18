@@ -14,13 +14,13 @@ export function HatSays({ text, pondering = false, size = "sm" }: Props) {
 
   return (
     <div className="flex items-end gap-3 sm:gap-5">
-      <Hat speaking={typing} pondering={pondering} className={`${hatSize} shrink-0 drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)]`} />
+      <Hat speaking={typing} pondering={pondering} className={`${hatSize} shrink-0 drop-shadow-[0_10px_14px_rgba(80,50,20,0.35)]`} />
       <div
         className="parchment relative mb-6 min-h-[4.5rem] flex-1 rounded-2xl px-4 py-3 text-base italic leading-snug sm:px-5 sm:text-lg"
         onClick={skip}
       >
         <span
-          className="absolute -left-2 bottom-4 h-4 w-4 rotate-45 bg-parchment-100 shadow-[-1px_1px_0_rgb(120_85_40/0.35)]"
+          className="absolute -left-2 bottom-4 h-4 w-4 rotate-45 bg-[#fcf5e4] shadow-[-1px_1px_0_rgb(160_120_60/0.28)]"
           aria-hidden="true"
         />
         <p className="sr-only">Mortimer the hat says: {text}</p>

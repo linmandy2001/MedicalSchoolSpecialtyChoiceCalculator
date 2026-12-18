@@ -94,12 +94,12 @@ export function Ceremony({ ranked, weights, advanced, onAdvancedChange }: Props)
         {phase === "pondering" ? (
           <div className="flex flex-col items-center gap-4 py-10 text-center">
             <div className="relative h-24 w-24" aria-hidden="true">
-              <div className="absolute inset-0 animate-spin rounded-full border-2 border-dashed border-gold-400/60 [animation-duration:4s]" />
-              <div className="absolute inset-4 animate-spin rounded-full border-2 border-dotted border-gold-200/70 [animation-direction:reverse] [animation-duration:2.5s]" />
-              <div className="absolute inset-0 grid place-items-center text-3xl text-gold-200">✧</div>
+              <div className="absolute inset-0 animate-spin rounded-full border-2 border-dashed border-gold-500/70 [animation-duration:4s]" />
+              <div className="absolute inset-4 animate-spin rounded-full border-2 border-dotted border-gold-400 [animation-direction:reverse] [animation-duration:2.5s]" />
+              <div className="absolute inset-0 grid place-items-center text-3xl text-gold-600">✧</div>
             </div>
-            <p className="font-display tracking-[0.3em] text-gold-300">THE HAT IS THINKING</p>
-            <button type="button" onClick={() => setPhase("revealed")} className="text-sm text-parchment-200/70 underline decoration-dotted">
+            <p className="font-display tracking-[0.3em] text-gold-600">THE HAT IS THINKING</p>
+            <button type="button" onClick={() => setPhase("revealed")} className="text-sm text-ink-500 underline decoration-dotted">
               Skip to the verdict
             </button>
           </div>
@@ -109,20 +109,20 @@ export function Ceremony({ ranked, weights, advanced, onAdvancedChange }: Props)
               {SPARKS.map((s, i) => (
                 <span
                   key={`${round}-${i}`}
-                  className="sparkle absolute block h-2 w-2 rounded-full bg-gold-200 shadow-[0_0_10px_#f1d68a]"
+                  className="sparkle absolute block h-2 w-2 rounded-full bg-gold-400 shadow-[0_0_10px_#e4bd5a]"
                   style={{ ["--x" as string]: `${s.x}px`, ["--y" as string]: `${s.y}px`, ["--delay" as string]: `${s.delay}s` }}
                 />
               ))}
             </div>
-            <p className="font-display text-sm uppercase tracking-[0.5em] text-gold-400">Your calling is</p>
-            <h2 key={round} className="reveal font-fancy gold-text mt-3 text-4xl leading-tight drop-shadow-[0_0_25px_rgba(241,214,138,0.45)] sm:text-6xl">
+            <p className="font-display text-sm uppercase tracking-[0.5em] text-gold-600">Your calling is</p>
+            <h2 key={round} className="reveal font-fancy gold-text mt-3 text-4xl leading-tight drop-shadow-[0_2px_12px_rgba(228,189,90,0.5)] sm:text-6xl">
               {winner.name || "Untitled"}!
             </h2>
-            <p className="font-display mt-3 text-xl text-parchment-100">
-              {winner.result.total.toFixed(1)} <span className="text-base text-parchment-200/70">out of 100</span>
+            <p className="font-display mt-3 text-xl text-ink-900">
+              {winner.result.total.toFixed(1)} <span className="text-base text-ink-500">out of 100</span>
             </p>
-            <div className="mx-auto mt-5 max-w-xl rounded-xl border border-gold-500/40 bg-night-900/70 p-4 text-left glow-pulse">
-              <BreakdownBar result={winner.result} name={winner.name} dark />
+            <div className="mx-auto mt-5 max-w-xl parchment rounded-xl p-4 text-left glow-pulse">
+              <BreakdownBar result={winner.result} name={winner.name} />
             </div>
           </div>
         ) : null}
@@ -139,7 +139,7 @@ export function Ceremony({ ranked, weights, advanced, onAdvancedChange }: Props)
 
           {passing.length > 0 && (
             <section aria-labelledby="rank-heading">
-              <h2 id="rank-heading" className="font-display mb-4 text-center text-2xl font-bold text-gold-200">
+              <h2 id="rank-heading" className="font-display mb-4 text-center text-2xl font-bold text-ink-900">
                 The Full Proclamation
               </h2>
               <ol className="space-y-3">
@@ -178,18 +178,18 @@ export function Ceremony({ ranked, weights, advanced, onAdvancedChange }: Props)
 
           {excluded.length > 0 && (
             <section aria-labelledby="excluded-heading" className="space-y-3">
-              <h2 id="excluded-heading" className="font-display text-center text-xl font-bold text-parchment-200">
+              <h2 id="excluded-heading" className="font-display text-center text-xl font-bold text-ink-900">
                 Turned Away at the Door ({excluded.length})
               </h2>
-              <p className="text-center text-sm italic text-parchment-200/70">These failed one of your must-haves.</p>
+              <p className="text-center text-sm italic text-ink-500">These failed one of your must-haves.</p>
               <ul className="space-y-2">
                 {excluded.map((r) => (
-                  <li key={r.id} className="rounded-xl border border-dashed border-parchment-200/30 bg-night-900/60 p-3">
+                  <li key={r.id} className="rounded-xl border border-dashed border-ink-500/30 bg-white/70 p-3">
                     <div className="flex items-baseline justify-between gap-3">
-                      <span className="text-lg text-parchment-100/80 line-through decoration-wax decoration-2">{r.name || "Untitled"}</span>
-                      <span className="text-sm tabular-nums text-parchment-200/60">would score {r.result.total.toFixed(1)}</span>
+                      <span className="text-lg text-ink-700 line-through decoration-wax decoration-2">{r.name || "Untitled"}</span>
+                      <span className="text-sm tabular-nums text-ink-500">would score {r.result.total.toFixed(1)}</span>
                     </div>
-                    <ul className="mt-1 space-y-0.5 text-sm text-parchment-200/80">
+                    <ul className="mt-1 space-y-0.5 text-sm text-ink-700">
                       {r.result.reasons.map((reason) => (
                         <li key={reason} className="flex gap-2">
                           <span aria-hidden="true" className="text-wax">✦</span>
