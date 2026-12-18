@@ -3,7 +3,7 @@
 
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --color-page: #f6f6f4;
+  --color-page: #fbfbfd;
   --color-ink: #111114;
 }
 
@@ -30,28 +30,50 @@ html {
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.08);
 }
 
-/* Soft hero gradients, one per step. */
+/* Bright pastel hero gradients, one per step. All light, so text on them stays dark. */
 .mesh-lavender {
   background:
-    radial-gradient(60% 70% at 25% 30%, #e7d6f3 0%, transparent 60%),
-    radial-gradient(55% 60% at 80% 75%, #f5e0d2 0%, transparent 60%),
-    radial-gradient(40% 50% at 85% 15%, #dfe3f7 0%, transparent 60%),
-    #efeaec;
+    radial-gradient(55% 65% at 18% 25%, #edc6ff 0%, transparent 62%),
+    radial-gradient(55% 60% at 85% 78%, #ffcadf 0%, transparent 62%),
+    radial-gradient(45% 55% at 88% 12%, #c5d9ff 0%, transparent 62%),
+    radial-gradient(40% 50% at 10% 95%, #fff0b3 0%, transparent 60%),
+    #fbf5ff;
+}
+.mesh-aqua {
+  background:
+    radial-gradient(55% 65% at 18% 25%, #aef2df 0%, transparent 62%),
+    radial-gradient(55% 60% at 85% 78%, #bfe0ff 0%, transparent 62%),
+    radial-gradient(40% 50% at 85% 10%, #fff1a8 0%, transparent 60%),
+    #effdf9;
 }
 .mesh-peach {
   background:
-    radial-gradient(60% 70% at 20% 20%, #fde3d3 0%, transparent 60%),
-    radial-gradient(60% 70% at 85% 80%, #f6d3e4 0%, transparent 60%),
-    #f8ebe6;
+    radial-gradient(55% 65% at 18% 22%, #ffcfae 0%, transparent 62%),
+    radial-gradient(55% 60% at 85% 80%, #ffc2dc 0%, transparent 62%),
+    radial-gradient(40% 50% at 75% 8%, #fff0a0 0%, transparent 60%),
+    #fff6f0;
+}
+.mesh-violet {
+  background:
+    radial-gradient(55% 65% at 18% 25%, #d4c6ff 0%, transparent 62%),
+    radial-gradient(55% 60% at 85% 78%, #ffc4e8 0%, transparent 62%),
+    radial-gradient(45% 55% at 85% 10%, #bfe9ff 0%, transparent 62%),
+    radial-gradient(40% 50% at 8% 95%, #ffe7a8 0%, transparent 60%),
+    #f7f3ff;
 }
 .mesh-mint {
   background:
-    radial-gradient(60% 70% at 20% 25%, #d5efe6 0%, transparent 60%),
-    radial-gradient(55% 65% at 85% 80%, #dbe7fb 0%, transparent 60%),
-    #eaf2ee;
+    radial-gradient(55% 65% at 18% 25%, #b8f5d6 0%, transparent 62%),
+    radial-gradient(55% 60% at 85% 80%, #c9dcff 0%, transparent 62%),
+    radial-gradient(40% 50% at 80% 8%, #fff0ad 0%, transparent 60%),
+    #f1fdf7;
 }
-.mesh-teal { background: linear-gradient(180deg, #2c6b66 0%, #4a968e 100%); }
-.mesh-indigo { background: linear-gradient(180deg, #5a52e6 0%, #7a72ee 100%); }
+
+/* Gradient ink for big display words only (all stops pass 3:1 on the light heroes). */
+.text-candy {
+  background: linear-gradient(90deg, #7c3aed, #db2777 55%, #ea580c);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 
 /* ---------- Buttons ---------- */
 .btn-primary {
@@ -90,15 +112,49 @@ input[type="range"].slider::-moz-range-thumb {
 .ratings input[type="number"] { -moz-appearance: textfield; }
 
 /* ---------- Hat ---------- */
-.hat { transform-origin: 50% 92%; animation: hat-sway 7s ease-in-out infinite; overflow: visible; }
+.hat { transform-origin: 50% 92%; animation: hat-float 4.5s ease-in-out infinite; overflow: visible; }
+.hat-face { transition: transform 0.25s ease-out; }
+.hat-pupils { transition: transform 0.15s ease-out; }
 .hat-mouth { transform-box: fill-box; transform-origin: center; }
-.hat-eyes { transform-box: fill-box; transform-origin: center; animation: hat-blink 5s infinite; }
+.hat-eyes { transform-box: fill-box; transform-origin: center; animation: hat-blink 4.5s infinite; }
 .hat-speaking .hat-mouth { animation: hat-talk 0.22s ease-in-out infinite alternate; }
-.hat-pondering { animation: hat-ponder 1.4s ease-in-out infinite; }
-@keyframes hat-sway { 0%,100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
-@keyframes hat-ponder { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg) translateY(-3px); } }
-@keyframes hat-talk { from { transform: scaleY(0.4); } to { transform: scaleY(1.1); } }
-@keyframes hat-blink { 0%,94%,100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+.hat.hat-pondering { animation: hat-ponder 1.2s ease-in-out infinite; }
+.hat.hat-hop { animation: hat-hop 0.75s cubic-bezier(.3,.7,.3,1) 1; }
+.hat.hat-celebrate { animation: hat-hop 0.75s cubic-bezier(.3,.7,.3,1) 2, hat-float 4.5s ease-in-out 1.5s infinite; }
+.hat-sparkle { transform-box: fill-box; transform-origin: center; animation: hat-twinkle 2.4s ease-in-out infinite; }
+.hat-pondering .hat-sparkle { animation-duration: 0.9s; }
+.hat-celebrate .hat-sparkle { animation: hat-burst 0.9s ease-out 2; }
+@keyframes hat-float { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4%) rotate(2deg); } }
+@keyframes hat-ponder { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-3%); } }
+@keyframes hat-hop {
+  0% { transform: none; }
+  15% { transform: scale(1.1, 0.88); }
+  42% { transform: translateY(-16%) scale(0.94, 1.08) rotate(-7deg); }
+  68% { transform: translateY(0) scale(1.08, 0.92); }
+  84% { transform: scale(0.98, 1.03) rotate(2deg); }
+  100% { transform: none; }
+}
+@keyframes hat-talk { from { transform: scaleY(0.4); } to { transform: scaleY(1.15); } }
+@keyframes hat-blink { 0%,93%,100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+@keyframes hat-twinkle { 0%,100% { transform: scale(0.4) rotate(0deg); opacity: 0.3; } 50% { transform: scale(1.1) rotate(45deg); opacity: 1; } }
+@keyframes hat-burst { 0% { transform: scale(0.2); opacity: 0; } 40% { transform: scale(1.6) rotate(90deg); opacity: 1; } 100% { transform: scale(0.6) rotate(180deg); opacity: 0.6; } }
+
+/* ---------- Confetti (match reveal) ---------- */
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.confetti i {
+  position: absolute; left: 50%; top: 38%; width: 8px; height: 12px; border-radius: 2px;
+  background: var(--c); opacity: 0;
+  animation: confetti 1.6s cubic-bezier(.15,.7,.3,1) var(--d) forwards;
+}
+@keyframes confetti {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(0); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)); }
+}
+
+/* Specialty badge pop on reveal */
+@keyframes pop { 0% { transform: scale(0.3) rotate(-20deg); opacity: 0; } 60% { transform: scale(1.12) rotate(6deg); opacity: 1; } 100% { transform: none; } }
+.pop { animation: pop 0.7s cubic-bezier(.2,.8,.2,1) 0.15s both; }
 
 /* ---------- Motion ---------- */
 @keyframes scene-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

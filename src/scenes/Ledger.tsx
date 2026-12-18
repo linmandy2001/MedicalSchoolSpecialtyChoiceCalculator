@@ -4,6 +4,7 @@ import { CRITERION_META } from "../criteria";
 import type { Specialty } from "../defaults";
 import { formatUsdK, SALARY_RATING_RANGE, SALARY_SOURCE, SALARY_USD } from "../data/salary";
 import { RoomFrame } from "./RoomFrame";
+import { SpecialtyIcon } from "../magic/SpecialtyIcon";
 
 interface Props {
   specialties: Specialty[];
@@ -124,6 +125,8 @@ export function Ledger({ specialties, onChange, onReset }: Props) {
               {specialties.map((s) => (
                 <tr key={s.id} className="bg-white hover:bg-neutral-50/60">
                   <th scope="row" className="sticky left-0 z-10 bg-inherit px-3 py-2 text-left font-normal">
+                    <div className="flex items-center gap-2">
+                    <SpecialtyIcon name={s.name} dataKey={s.dataKey} className="hidden h-8 w-8 rounded-lg sm:grid" />
                     <input
                       type="text"
                       value={s.name}
@@ -131,6 +134,7 @@ export function Ledger({ specialties, onChange, onReset }: Props) {
                       onChange={(e) => rename(s.id, e.target.value)}
                       className="w-44 rounded-lg px-2 py-1.5 font-medium text-neutral-900 hover:bg-neutral-100 focus:bg-white focus:outline-none focus:ring-2 focus:ring-neutral-900 sm:w-64"
                     />
+                    </div>
                   </th>
                   {CRITERIA.map((k) => {
                     const pay = k === "salary" && s.dataKey ? SALARY_USD[s.dataKey] : undefined;

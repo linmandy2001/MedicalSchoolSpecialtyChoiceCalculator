@@ -5,6 +5,7 @@ import type { Specialty } from "../defaults";
 import { Hat } from "../magic/Hat";
 import { MdDoBadge, Rod } from "../magic/Rod";
 import { SALARY_SOURCE } from "../data/salary";
+import { SpecialtyIcon } from "../magic/SpecialtyIcon";
 import { STEPS, type SceneId } from "./scenes";
 
 interface Props {
@@ -23,10 +24,10 @@ export function Home({ visited, go, weights, top }: Props) {
       <section className="mesh-lavender relative overflow-hidden rounded-[2rem] px-5 pb-8 pt-10 sm:px-10 sm:pt-14">
         <div className="mx-auto max-w-2xl text-center">
           <MdDoBadge />
-          <Hat className="mx-auto mt-6 h-28 w-28 sm:h-36 sm:w-36" />
+          <Hat playful className="mx-auto mt-6 h-32 w-32 sm:h-40 sm:w-40" />
           <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-6xl" tabIndex={-1} data-scene-heading>
             Find the specialty
-            <br className="hidden sm:block" /> that fits you.
+            <br className="hidden sm:block" /> that <span className="text-candy">fits you.</span>
           </h1>
           <p className="mx-auto mt-4 max-w-md text-neutral-600 sm:text-lg">
             Tell Mortimer, the Matching Hat, what matters to you. He'll weigh every specialty and announce your match.
@@ -54,10 +55,15 @@ export function Home({ visited, go, weights, top }: Props) {
               {CRITERIA.map((k) => `${CRITERION_META[k].short} ${percents[k]}%`).join(" · ")}
             </p>
           </div>
-          <div className="rounded-2xl bg-[#7a72ee] p-4 text-white shadow-sm">
+          <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
             <p className="text-sm font-semibold">Current top match</p>
-            <p className="mt-2 truncate text-xl font-semibold tracking-tight">{top ? top.name : "No match yet"}</p>
-            <p className="mt-1 text-xs text-white/80">{top ? `${top.result.total.toFixed(1)} out of 100` : "Loosen your must-haves"}</p>
+            <div className="mt-2 flex items-center gap-3">
+              {top && <SpecialtyIcon name={top.name} dataKey={top.dataKey} className="h-10 w-10 rounded-xl" />}
+              <div className="min-w-0">
+                <p className="truncate text-lg font-semibold tracking-tight">{top ? top.name : "No match yet"}</p>
+                <p className="text-xs text-neutral-500">{top ? `${top.result.total.toFixed(1)} out of 100` : "Loosen your must-haves"}</p>
+              </div>
+            </div>
           </div>
           <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
             <p className="flex items-center gap-1.5 text-sm font-semibold">

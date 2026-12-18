@@ -36,9 +36,10 @@ Vite + React + TypeScript + Tailwind. No backend. State in localStorage. Deploy 
 - Add a short note on the Results screen that rankings come from the student's own inputs and are a decision aid, not advice.
 
 ## Design
-Clean, modern product style (think Lovable templates): Inter font, off-white page (#f6f6f4), white rounded cards, black and white pill buttons, and one soft gradient hero panel per step (lavender, teal, peach, indigo). No fantasy styling (no parchment, candles, gold lettering or medieval fonts).
+Clean, modern, light and bright product style (think Lovable templates): Inter font, near-white page (#fbfbfd), white rounded cards, black and white pill buttons, and one bright pastel gradient hero per step (lavender, aqua, peach, violet; mint for the loan page). All heroes are light with dark text. Gradient text (`.text-candy`) only for big display words. No fantasy styling (no parchment, candles, gold lettering or medieval fonts).
 - Home page, then four steps: Priorities (weights), Ratings, Must-haves (optional advanced rules), Your match (results). Hashes: `#scales`, `#ledger`, `#grimoire`, `#ceremony`.
-- Mortimer, the Matching Hat, is a flat navy hat with a Rod of Asclepius badge on its band. He appears as a chat avatar on each step and announces the top match. Brand footer: "St. Lin's Academy · For MD & DO students".
+- Mortimer, the Matching Hat, is a flat indigo hat with a Rod of Asclepius badge on its band. He is animated: floats, blinks, eyes follow the pointer, sparkles twinkle, hops when tapped, wobbles while thinking, and celebrates (happy eyes, hop) when he announces the top match. He appears as a chat avatar on each step.
+- Each specialty has an icon badge (`src/magic/SpecialtyIcon.tsx`, Lucide icons plus a custom chest X-ray), shown big on the match reveal (with confetti) and small in the ranking, Ratings table and home card. Added specialties get one by keywords in their name, else a stethoscope. Brand footer: "St. Lin's Academy · For MD & DO students".
 - Medical symbol: Rod of Asclepius (`src/magic/Rod.tsx`), for both MD and DO. Don't use AMA/AOA logos.
 - Respect `prefers-reduced-motion`.
 
