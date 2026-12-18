@@ -2,8 +2,8 @@ import { useState } from "react";
 import { CRITERIA, type CriterionKey } from "../scoring";
 import { CRITERION_META } from "../criteria";
 import type { Specialty } from "../defaults";
-import { RoomFrame } from "./RoomFrame";
 import { formatUsdK, SALARY_RATING_RANGE, SALARY_SOURCE, SALARY_USD } from "../data/salary";
+import { RoomFrame } from "./RoomFrame";
 
 interface Props {
   specialties: Specialty[];
@@ -11,37 +11,55 @@ interface Props {
   onReset: () => void;
 }
 
-function RatingCell({ value, label, onCommit }: { value: number; label: string; onCommit: (n: number) => void }) {
+const cellCls =
+  "h-9 w-12 rounded-lg bg-neutral-50 text-center tabular-nums text-neutral-900 ring-1 ring-black/10 focus:bg-white focus:outline-none focus:ring-2 focus:ring-neutral-900";
+
+function RatingCell({ value, label, onCommit, autoFocus }: { value: number; label: string; onCommit: (n: number) => void; autoFocus?: boolean }) {
   const [draft, setDraft] = useState<string | null>(null);
   return (
     <input
       type="number"
-      inputMode="numeric"
+      inputMode="decimal"
       min={1}
       max={10}
       step={1}
       aria-label={label}
+      autoFocus={autoFocus}
       value={draft ?? String(value)}
       onChange={(e) => {
         const text = e.target.value;
         setDraft(text);
         const n = Number(text);
-        if (text !== "" && Number.isInteger(n) && n >= 1 && n <= 10) onCommit(n);
+        if (text !== "" && Number.isFinite(n) && n >= 1 && n <= 10) onCommit(n);
       }}
       onBlur={() => setDraft(null)}
-      className="h-9 w-11 rounded-md border border-ink-500/30 bg-parchment-50/80 text-center text-lg tabular-nums text-ink-900 shadow-inner focus:border-wax"
+      className={cellCls}
     />
   );
 }
 
-/** Step 2: the ratings grid, as an old ledger. */
+function PencilIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M10.5 2.5l3 3L6 13H3v-3z" />
+    </svg>
+  );
+}
+
+/** Step 2: the ratings grid. Salary comes from data and can be overridden per specialty. */
 export function Ledger({ specialties, onChange, onReset }: Props) {
   const [newName, setNewName] = useState("");
+  const [justUnlocked, setJustUnlocked] = useState<string | null>(null);
 
-  const setRating = (id: string, k: CriterionKey, n: number) =>
-    onChange(specialties.map((s) => (s.id === id ? { ...s, ratings: { ...s.ratings, [k]: n } } : s)));
-  const rename = (id: string, name: string) => onChange(specialties.map((s) => (s.id === id ? { ...s, name } : s)));
+  const update = (id: string, f: (s: Specialty) => Specialty) => onChange(specialties.map((s) => (s.id === id ? f(s) : s)));
+  const setRating = (id: string, k: CriterionKey, n: number) => update(id, (s) => ({ ...s, ratings: { ...s.ratings, [k]: n } }));
+  const rename = (id: string, name: string) => update(id, (s) => ({ ...s, name }));
   const remove = (id: string) => onChange(specialties.filter((s) => s.id !== id));
+  const editSalary = (id: string) => {
+    update(id, (s) => ({ ...s, salaryCustom: true }));
+    setJustUnlocked(id);
+  };
+  const useDataSalary = (id: string) => update(id, (s) => ({ ...s, salaryCustom: false }));
   const add = () => {
     const name = newName.trim();
     if (!name) return;
@@ -52,95 +70,124 @@ export function Ledger({ specialties, onChange, onReset }: Props) {
     setNewName("");
   };
 
+  const customCount = specialties.filter((s) => s.salaryCustom).length;
+
   return (
     <RoomFrame
-      eyebrow="Door II"
-      title="The Ledger"
-      hatLine="This dusty ledger was scribbled by students before you, so trust it only as far as you would trust gossip in the common room. Cross out and rewrite most of it. The gold Salary column is different: those figures come from a real survey of physicians' pay. And Passion? Only you can fill that column."
+      step="ledger"
+      title="Ratings"
+      subtitle="Rate each specialty from 1 to 10. Salary is filled in from real data, and you can change anything."
+      hatLine="These starting numbers are rough guesses from students before you, so change them as you learn on rotations. Salary is different: it comes from a real survey of physicians' pay. Passion? Only you can fill that in."
     >
-      <div className="parchment ledger mx-auto max-w-4xl rounded-2xl p-3 sm:p-6">
-        <div className="mb-4 rounded-lg border border-wax/40 bg-wax/10 p-3 text-ink-900">
-          <strong className="font-display tracking-wide text-wax">Editable guesses, not facts.</strong> The sample ratings are rough and
-          subjective. Change any number to match what you learn on rotations and from mentors. Passion starts at 5 everywhere.
+      <div className="mx-auto grid max-w-5xl gap-4 md:grid-cols-2">
+        <div className="card p-5">
+          <p className="font-semibold">Editable guesses, not facts</p>
+          <p className="mt-1 text-sm text-neutral-600">
+            Lifestyle, prestige and path ratings are rough and subjective. Passion starts at 5 everywhere.
+          </p>
         </div>
-
-        <div className="mb-4 rounded-lg border border-gold-500/50 bg-gold-400/10 p-3 text-ink-900">
-          <strong className="font-display tracking-wide text-gold-600">Salary comes from real data.</strong> Each specialty's average
-          pay is from the{" "}
-          <a href={SALARY_SOURCE.url} target="_blank" rel="noreferrer" className="text-wax underline decoration-dotted">
-            {SALARY_SOURCE.name}
-          </a>
-          . {SALARY_SOURCE.detail} It is converted to a rating where 1 ={" "}
-          {formatUsdK(SALARY_RATING_RANGE.low)} or less and 10 = {formatUsdK(SALARY_RATING_RANGE.high)} or more, and it can't be edited.
-          Specialties you add yourself get a salary you rate.
+        <div className="card p-5">
+          <p className="flex items-center gap-2 font-semibold">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#f59e0b]" aria-hidden="true" />
+            Salary from real data
+          </p>
+          <p className="mt-1 text-sm text-neutral-600">
+            Average pay from the{" "}
+            <a href={SALARY_SOURCE.url} target="_blank" rel="noreferrer" className="font-medium text-neutral-900 underline underline-offset-2">
+              {SALARY_SOURCE.name}
+            </a>
+            . {SALARY_SOURCE.detail} 1 = {formatUsdK(SALARY_RATING_RANGE.low)} or less, 10 = {formatUsdK(SALARY_RATING_RANGE.high)} or more. Tap{" "}
+            <span className="whitespace-nowrap font-medium">Edit</span> to use your own number instead.
+          </p>
         </div>
+      </div>
 
-        <dl className="mb-4 grid gap-x-6 gap-y-1 text-sm text-ink-700 sm:grid-cols-2">
-          {CRITERIA.map((k) => (
-            <div key={k}>
-              <dt className="inline font-semibold" style={{ color: CRITERION_META[k].hex }}>
-                {CRITERION_META[k].glyph} {CRITERION_META[k].short}:
-              </dt>{" "}
-              <dd className="inline">{CRITERION_META[k].help}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className="overflow-x-auto rounded-lg border border-ink-500/30">
-          <table className="w-full min-w-[600px] border-collapse">
+      <div className="card ratings mx-auto max-w-5xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[680px] border-collapse text-sm">
             <caption className="sr-only">Specialty ratings, 1 to 10 for each criterion</caption>
             <thead>
-              <tr className="font-display border-b-2 border-ink-700/50 bg-parchment-200/80 text-sm">
-                <th scope="col" className="sticky left-0 z-10 bg-parchment-200 px-3 py-2 text-left">Specialty</th>
+              <tr className="border-b border-neutral-100 text-left text-xs font-medium text-neutral-500">
+                <th scope="col" className="sticky left-0 z-10 bg-white px-4 py-3">Specialty</th>
                 {CRITERIA.map((k) => (
-                  <th key={k} scope="col" className="px-1 py-2 text-center" title={CRITERION_META[k].help}>
-                    <span aria-hidden="true" style={{ color: CRITERION_META[k].hex }}>{CRITERION_META[k].glyph} </span>
-                    {CRITERION_META[k].short}
+                  <th key={k} scope="col" className="px-2 py-3 text-center" title={CRITERION_META[k].help}>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className={`h-2 w-2 rounded-full ${CRITERION_META[k].color}`} aria-hidden="true" />
+                      {CRITERION_META[k].short}
+                    </span>
                   </th>
                 ))}
-                <th scope="col" className="px-2 py-2"><span className="sr-only">Remove</span></th>
+                <th scope="col" className="px-2 py-3"><span className="sr-only">Remove</span></th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-neutral-100">
               {specialties.map((s) => (
-                <tr key={s.id} className="border-b border-dashed border-ink-500/25 bg-parchment-100 even:bg-parchment-200/40">
-                  <th scope="row" className="sticky left-0 z-10 bg-inherit px-2 py-1 text-left font-normal">
+                <tr key={s.id} className="bg-white hover:bg-neutral-50/60">
+                  <th scope="row" className="sticky left-0 z-10 bg-inherit px-3 py-2 text-left font-normal">
                     <input
                       type="text"
                       value={s.name}
                       aria-label="Specialty name"
                       onChange={(e) => rename(s.id, e.target.value)}
-                      className="w-40 rounded border border-transparent bg-transparent px-1 py-1 text-lg italic hover:border-ink-500/30 focus:border-wax sm:w-64"
+                      className="w-44 rounded-lg px-2 py-1.5 font-medium text-neutral-900 hover:bg-neutral-100 focus:bg-white focus:outline-none focus:ring-2 focus:ring-neutral-900 sm:w-64"
                     />
                   </th>
                   {CRITERIA.map((k) => {
                     const pay = k === "salary" && s.dataKey ? SALARY_USD[s.dataKey] : undefined;
-                    return (
-                      <td key={k} className="px-1 py-1 text-center">
-                        {pay ? (
-                          <span
-                            className="inline-flex h-11 w-14 flex-col items-center justify-center rounded-md bg-gold-400/15 leading-tight ring-1 ring-gold-500/40"
-                            title={`${formatUsdK(pay.usd)} average (${SALARY_SOURCE.name}). Fixed from data.`}
-                          >
-                            <span className="text-lg tabular-nums">{s.ratings.salary.toFixed(1)}</span>
-                            <span className="text-[0.7rem] tabular-nums text-ink-500">
-                              {formatUsdK(pay.usd)}
-                              <span className="sr-only"> average salary, from data, not editable</span>
+                    if (pay && !s.salaryCustom) {
+                      return (
+                        <td key={k} className="px-2 py-2 text-center">
+                          <div className="inline-flex items-center gap-1">
+                            <span
+                              className="inline-flex h-10 w-14 flex-col items-center justify-center rounded-lg bg-amber-50 leading-tight ring-1 ring-amber-200"
+                              title={`${formatUsdK(pay.usd)} average (${SALARY_SOURCE.name})`}
+                            >
+                              <span className="font-semibold tabular-nums">{s.ratings.salary.toFixed(1)}</span>
+                              <span className="text-[0.68rem] tabular-nums text-amber-800">{formatUsdK(pay.usd)}</span>
                             </span>
-                          </span>
-                        ) : (
-                          <RatingCell value={s.ratings[k]} label={`${s.name}, ${CRITERION_META[k].label}`} onCommit={(n) => setRating(s.id, k, n)} />
-                        )}
+                            <button
+                              type="button"
+                              onClick={() => editSalary(s.id)}
+                              aria-label={`Edit salary for ${s.name}`}
+                              title="Use my own salary rating"
+                              className="grid h-7 w-7 place-items-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900"
+                            >
+                              <PencilIcon />
+                            </button>
+                          </div>
+                        </td>
+                      );
+                    }
+                    return (
+                      <td key={k} className="px-2 py-2 text-center">
+                        <div className="inline-flex items-center gap-1">
+                          <RatingCell
+                            value={s.ratings[k]}
+                            label={`${s.name}, ${CRITERION_META[k].label}`}
+                            onCommit={(n) => setRating(s.id, k, n)}
+                            autoFocus={k === "salary" && justUnlocked === s.id}
+                          />
+                          {pay && (
+                            <button
+                              type="button"
+                              onClick={() => useDataSalary(s.id)}
+                              aria-label={`Use data salary for ${s.name} (${formatUsdK(pay.usd)})`}
+                              title={`Back to data: ${formatUsdK(pay.usd)}`}
+                              className="grid h-7 w-7 place-items-center rounded-full text-amber-600 hover:bg-amber-50"
+                            >
+                              ↺
+                            </button>
+                          )}
+                        </div>
                       </td>
                     );
                   })}
-                  <td className="px-1 py-1 text-center">
+                  <td className="px-2 py-2 text-center">
                     <button
                       type="button"
                       onClick={() => remove(s.id)}
-                      aria-label={`Strike out ${s.name}`}
-                      title="Strike out"
-                      className="rounded px-2 py-1 text-ink-500 hover:bg-wax/10 hover:text-wax"
+                      aria-label={`Remove ${s.name}`}
+                      className="grid h-8 w-8 place-items-center rounded-full text-neutral-400 hover:bg-red-50 hover:text-red-600"
                     >
                       ✕
                     </button>
@@ -152,34 +199,45 @@ export function Ledger({ specialties, onChange, onReset }: Props) {
         </div>
 
         <form
-          className="mt-5 flex flex-wrap items-end gap-3"
+          className="flex flex-wrap items-end gap-3 border-t border-neutral-100 p-4"
           onSubmit={(e) => {
             e.preventDefault();
             add();
           }}
         >
-          <label className="flex flex-col">
-            <span className="font-display text-sm tracking-wide">Inscribe a new specialty</span>
+          <label className="flex flex-col text-sm">
+            <span className="font-medium">Add a specialty</span>
             <input
               type="text"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="e.g. Allergy and Immunology"
-              className="mt-1 w-64 rounded-md border border-ink-500/40 bg-parchment-50 px-2 py-1.5 italic"
+              className="mt-1 w-64 rounded-full bg-neutral-50 px-4 py-2 ring-1 ring-black/10 focus:bg-white focus:outline-none focus:ring-2 focus:ring-neutral-900"
             />
           </label>
-          <button type="submit" disabled={!newName.trim()} className="font-display rounded-md bg-ink-900 px-4 py-2 text-sm tracking-wide text-gold-200 hover:bg-ink-700 disabled:opacity-40">
-            Add to ledger
+          <button type="submit" disabled={!newName.trim()} className="btn-primary disabled:opacity-40">
+            Add
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (confirm("Replace all your ratings with the sample defaults?")) onReset();
-            }}
-            className="ml-auto text-sm text-ink-700 underline decoration-dotted hover:text-wax"
-          >
-            Restore the original ledger
-          </button>
+          <div className="ml-auto flex flex-wrap gap-2">
+            {customCount > 0 && (
+              <button
+                type="button"
+                onClick={() => onChange(specialties.map((s) => ({ ...s, salaryCustom: false })))}
+                className="btn-secondary"
+              >
+                Use data for all salaries ({customCount} edited)
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                if (confirm("Replace all your ratings with the sample defaults?")) onReset();
+              }}
+              className="btn-secondary"
+            >
+              Reset all
+            </button>
+          </div>
         </form>
       </div>
     </RoomFrame>

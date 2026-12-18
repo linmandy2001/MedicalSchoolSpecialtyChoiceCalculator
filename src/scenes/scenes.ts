@@ -1,11 +1,23 @@
-export type SceneId = "gate" | "hall" | "scales" | "ledger" | "grimoire" | "ceremony";
-export type RoomId = Exclude<SceneId, "gate" | "hall">;
+export type SceneId = "home" | "scales" | "ledger" | "grimoire" | "ceremony";
+export type StepId = Exclude<SceneId, "home">;
 
-export const ROOMS: Array<{ id: RoomId; title: string; short: string; blurb: string; task: string; glyph: string }> = [
-  { id: "scales", title: "Chamber of Scales", short: "Scales", blurb: "Weigh what matters most to you.", task: "Set your weights", glyph: "⚖" },
-  { id: "ledger", title: "The Ledger", short: "Ledger", blurb: "Study each specialty and rate it, one to ten.", task: "Rate specialties", glyph: "✒" },
-  { id: "grimoire", title: "The Locked Grimoire", short: "Grimoire", blurb: "Optional: set must-haves and a salary threshold.", task: "Set your rules", glyph: "🗝" },
-  { id: "ceremony", title: "The Matching Ceremony", short: "Ceremony", blurb: "Don the hat and hear its verdict.", task: "See your ranking", glyph: "✧" },
+export interface Step {
+  id: StepId;
+  /** Shown in the nav and step cards. */
+  title: string;
+  blurb: string;
+  optional?: boolean;
+  /** Hero background class (see index.css). */
+  mesh: string;
+  /** True if the hero background is dark, so text on it is white. */
+  dark: boolean;
+}
+
+export const STEPS: Step[] = [
+  { id: "scales", title: "Priorities", blurb: "Decide how much each factor matters to you.", mesh: "mesh-lavender", dark: false },
+  { id: "ledger", title: "Ratings", blurb: "Rate each specialty. Salary comes from real data.", mesh: "mesh-teal", dark: true },
+  { id: "grimoire", title: "Must-haves", blurb: "Set deal-breakers and a salary threshold.", optional: true, mesh: "mesh-peach", dark: false },
+  { id: "ceremony", title: "Your match", blurb: "Hear the hat's verdict and see the full ranking.", mesh: "mesh-indigo", dark: true },
 ];
 
-export const SCENE_IDS: SceneId[] = ["gate", "hall", ...ROOMS.map((r) => r.id)];
+export const SCENE_IDS: SceneId[] = ["home", ...STEPS.map((s) => s.id)];

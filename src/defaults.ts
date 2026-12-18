@@ -10,6 +10,8 @@ export interface Specialty {
   ratings: Ratings;
   /** Links a specialty to real-world data. Absent for specialties the student adds. */
   dataKey?: string;
+  /** True when the student chose to replace the data salary with their own rating. */
+  salaryCustom?: boolean;
 }
 
 export const DEFAULT_WEIGHTS: Weights = {
@@ -54,14 +56,17 @@ export const DEFAULT_SPECIALTIES: Specialty[] = SAMPLE.map(([name, lifestyle, pr
 }));
 
 /**
- * Apply real-world data to the specialties that have it. Saved data from before
- * dataKey existed is linked back to its default specialty by id.
+ * Apply real-world salary data to the specialties that have it, unless the
+ * student chose their own salary rating. Saved data from before dataKey
+ * existed is linked back to its default specialty by id.
  */
 export function withData(specialties: Specialty[]): Specialty[] {
   return specialties.map((s) => {
     const legacyIndex = s.id.startsWith("default-") ? Number(s.id.slice("default-".length)) : -1;
     const dataKey = s.dataKey ?? SAMPLE[legacyIndex]?.[0];
     const salary = dataSalaryRating(dataKey);
-    return salary === undefined ? s : { ...s, dataKey, ratings: { ...s.ratings, salary } };
+    if (salary === undefined) return s;
+    if (s.salaryCustom) return { ...s, dataKey };
+    return { ...s, dataKey, ratings: { ...s.ratings, salary } };
   });
 }

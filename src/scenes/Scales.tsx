@@ -9,59 +9,53 @@ interface Props {
   onReset: () => void;
 }
 
-/** Step 1: weights, shown as five potion vials and a mixed cauldron bar. */
+/** Step 1: weights. One slider per criterion, with live shares that always total 100%. */
 export function Scales({ weights, onChange, onReset }: Props) {
   const percents = toWholePercents(normalizeWeights(weights), CRITERIA);
   const allZero = CRITERIA.every((k) => weights[k] <= 0);
-  const maxPct = Math.max(...CRITERIA.map((k) => percents[k]), 1);
 
   return (
     <RoomFrame
-      eyebrow="Door I"
-      title="Chamber of Scales"
-      hatLine="Every healer is driven by different things. Pour more into the vials you care about most. I shall measure the mixture, and the shares always add to one hundred."
+      step="scales"
+      title="Priorities"
+      subtitle="Slide each factor to show how much it matters. The shares always add up to 100%."
+      hatLine="Every doctor is driven by different things. Tell me what you care about most, and I'll weigh every specialty the same way."
+      hero={
+        <div className="mx-auto mt-8 max-w-2xl" aria-hidden="true">
+          <div className="flex h-3 overflow-hidden rounded-full bg-white/60 ring-1 ring-black/5">
+            {CRITERIA.map((k) => (
+              <div key={k} className={`${CRITERION_META[k].color} transition-[width] duration-500`} style={{ width: `${percents[k]}%` }} />
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-neutral-700">
+            {CRITERIA.map((k) => (
+              <span key={k} className="inline-flex items-center gap-1.5">
+                <span className={`h-2 w-2 rounded-full ${CRITERION_META[k].color}`} />
+                {CRITERION_META[k].short} <span className="font-semibold tabular-nums">{percents[k]}%</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      }
     >
-      {/* Vials */}
-      <div aria-hidden="true" className="mx-auto flex max-w-xl items-end justify-center gap-3 sm:gap-6">
+      <div className="card mx-auto max-w-3xl divide-y divide-neutral-100">
         {CRITERIA.map((k) => {
-          const meta = CRITERION_META[k];
-          const fill = (percents[k] / maxPct) * 100;
-          return (
-            <div key={k} className="flex flex-col items-center">
-              <div className="h-3 w-5 rounded-t-sm bg-[#6b4524] ring-1 ring-black/40" />
-              <div className="relative h-28 w-12 overflow-hidden rounded-b-[999px] rounded-t-lg border-2 border-ink-500/40 bg-white/70 shadow-[inset_0_0_12px_rgba(120,85,40,0.15)] sm:h-36 sm:w-14">
-                <div
-                  className="absolute inset-x-0 bottom-0 transition-[height] duration-500 ease-out"
-                  style={{ height: `${fill}%`, background: `linear-gradient(180deg, ${meta.hex}cc, ${meta.hex})`, boxShadow: `0 0 18px ${meta.hex}` }}
-                />
-                <div className="absolute left-1.5 top-2 h-2/3 w-1.5 rounded-full bg-white/50" />
-              </div>
-              <span className="font-display mt-2 text-lg font-bold text-ink-900 tabular-nums">{percents[k]}%</span>
-              <span className="text-xs text-ink-500">{meta.short}</span>
-            </div>
-          );
-        })}
-      </div>
-
-      <ul className="mx-auto grid max-w-3xl gap-4 sm:grid-cols-2">
-        {CRITERIA.map((k, i) => {
           const meta = CRITERION_META[k];
           const id = `weight-${k}`;
           return (
-            <li key={k} className={`parchment rounded-xl p-4 ${i === CRITERIA.length - 1 ? "sm:col-span-2" : ""}`}>
+            <div key={k} className="p-5 sm:p-6">
               <div className="flex items-baseline justify-between gap-3">
-                <label htmlFor={id} className="min-w-0">
-                  <span className="font-display block text-xs uppercase tracking-widest text-ink-500">{meta.epithet}</span>
-                  <span className="text-xl font-semibold">
-                    <span aria-hidden="true" style={{ color: meta.hex }} className="mr-1.5">{meta.glyph}</span>
-                    {meta.label}
-                  </span>
+                <label htmlFor={id} className="flex items-center gap-2 font-semibold">
+                  <span className={`h-2.5 w-2.5 rounded-full ${meta.color}`} aria-hidden="true" />
+                  {meta.label}
                 </label>
-                <span className="font-display text-2xl font-bold tabular-nums" style={{ color: meta.hex }} aria-live="polite">
+                <span className="text-2xl font-semibold tabular-nums tracking-tight" aria-live="polite">
                   {percents[k]}%
                 </span>
               </div>
-              <p id={`${id}-help`} className="text-sm text-ink-700">{meta.help}</p>
+              <p id={`${id}-help`} className="mt-0.5 text-sm text-neutral-500">
+                {meta.help}
+              </p>
               <input
                 id={id}
                 type="range"
@@ -72,27 +66,27 @@ export function Scales({ weights, onChange, onReset }: Props) {
                 aria-describedby={`${id}-help`}
                 aria-valuetext={`${weights[k]} out of 10, ${percents[k]} percent of the total`}
                 onChange={(e) => onChange({ ...weights, [k]: Number(e.target.value) })}
-                className="magic mt-3 w-full"
+                className="slider mt-4 w-full"
                 style={{ ["--pct" as string]: `${weights[k] * 10}%`, ["--fill" as string]: meta.hex }}
               />
-              <div className="flex justify-between text-xs italic text-ink-500" aria-hidden="true">
-                <span>Matters not</span>
-                <span>Matters greatly</span>
+              <div className="mt-1 flex justify-between text-xs text-neutral-400" aria-hidden="true">
+                <span>Doesn't matter</span>
+                <span>Matters a lot</span>
               </div>
-            </li>
+            </div>
           );
         })}
-      </ul>
+      </div>
 
       {allZero && (
-        <p className="parchment mx-auto max-w-xl rounded-lg p-3 text-center italic">
-          Every vial is empty, so the hat will weigh all five equally.
+        <p className="mx-auto max-w-3xl rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
+          Every slider is at zero, so all five factors count equally.
         </p>
       )}
 
       <div className="text-center">
-        <button type="button" onClick={onReset} className="btn-ghost rounded-full px-4 py-1.5 text-sm">
-          Empty the vials (equal weights)
+        <button type="button" onClick={onReset} className="btn-secondary">
+          Reset to equal weights
         </button>
       </div>
     </RoomFrame>

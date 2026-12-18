@@ -12,12 +12,13 @@ export function GrimoireRoom({ value, onChange }: Props) {
   const active = value.filtersEnabled || value.salaryCurveEnabled;
   return (
     <RoomFrame
-      eyebrow="Door III · Optional"
-      title="The Locked Grimoire"
+      step="grimoire"
+      title="Must-haves"
+      subtitle="Optional rules for deal-breakers. Leave them off and the ranking is a simple weighted score."
       hatLine={
         active
-          ? "Your rules are inscribed. I shall honor them at the Ceremony, and turn away any specialty that breaks them."
-          : "Every healer has lines they will not cross. Write your must-haves here, if you have any. Leave the pages blank and I shall judge by your weights alone."
+          ? "Noted. I'll follow these rules and set aside any specialty that breaks them."
+          : "Everyone has a few lines they won't cross. Add them here if you have any. If not, skip ahead and I'll judge by your priorities alone."
       }
     >
       <Grimoire value={value} onChange={onChange} />

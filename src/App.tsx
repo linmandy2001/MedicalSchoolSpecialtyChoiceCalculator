@@ -3,29 +3,28 @@ import { CRITERIA, rankSpecialties, type Weights } from "./scoring";
 import { DEFAULT_SPECIALTIES, DEFAULT_WEIGHTS, withData, type Specialty } from "./defaults";
 import { DEFAULT_ADVANCED, toConfig, type AdvancedState } from "./advanced";
 import { useLocalStorage } from "./useLocalStorage";
-import { Backdrop } from "./magic/Backdrop";
 import { Hat } from "./magic/Hat";
-import { Gate } from "./scenes/Gate";
-import { Hall } from "./scenes/Hall";
+import { MdDoBadge, Rod } from "./magic/Rod";
+import { Home } from "./scenes/Home";
 import { Scales } from "./scenes/Scales";
 import { Ledger } from "./scenes/Ledger";
-import { Ceremony } from "./scenes/Ceremony";
 import { GrimoireRoom } from "./scenes/GrimoireRoom";
-import { ROOMS, SCENE_IDS, type SceneId } from "./scenes/scenes";
+import { Ceremony } from "./scenes/Ceremony";
+import { SCENE_IDS, STEPS, type SceneId } from "./scenes/scenes";
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 const hasAllCriteria = (v: unknown) => isObj(v) && CRITERIA.every((k) => typeof v[k] === "number");
 const isSpecialties = (v: unknown) =>
   Array.isArray(v) && v.every((s) => isObj(s) && typeof s.id === "string" && typeof s.name === "string" && hasAllCriteria(s.ratings));
 const isAdvanced = (v: unknown) => isObj(v) && Array.isArray(v.filters) && typeof v.salaryAt === "number";
-const isSceneList = (v: unknown) => Array.isArray(v) && v.every((s) => SCENE_IDS.includes(s as SceneId));
+const isStringList = (v: unknown) => Array.isArray(v) && v.every((s) => typeof s === "string");
 
 const readHash = (): SceneId => {
   const h = window.location.hash.replace("#", "") as SceneId;
-  return SCENE_IDS.includes(h) ? h : "gate";
+  return SCENE_IDS.includes(h) ? h : "home";
 };
 
-/** Scene state backed by the URL hash, so the browser back button walks the castle. */
+/** Scene state backed by the URL hash, so the browser back button works. */
 function useScene() {
   const [scene, setScene] = useState<SceneId>(readHash);
   useEffect(() => {
@@ -34,7 +33,7 @@ function useScene() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
   const go = useCallback((s: SceneId) => {
-    window.location.hash = s === "gate" ? "" : s;
+    window.location.hash = s === "home" ? "" : s;
     setScene(s);
   }, []);
   return [scene, go] as const;
@@ -43,94 +42,127 @@ function useScene() {
 export default function App() {
   const [weights, setWeights] = useLocalStorage<Weights>("sc.weights.v1", DEFAULT_WEIGHTS, hasAllCriteria);
   const [storedSpecialties, setSpecialties] = useLocalStorage<Specialty[]>("sc.specialties.v1", DEFAULT_SPECIALTIES, isSpecialties);
-  // Salary always comes from real-world data where we have it.
+  // Salary comes from real-world data unless the student chose their own number.
   const specialties = useMemo(() => withData(storedSpecialties), [storedSpecialties]);
   const [advanced, setAdvanced] = useLocalStorage<AdvancedState>("sc.advanced.v1", DEFAULT_ADVANCED, isAdvanced);
-  const [visited, setVisited] = useLocalStorage<SceneId[]>("sc.visited.v1", [], isSceneList);
+  const [visitedRaw, setVisited] = useLocalStorage<string[]>("sc.visited.v1", [], isStringList);
+  const visited = visitedRaw.filter((s): s is SceneId => SCENE_IDS.includes(s as SceneId));
   const [scene, go] = useScene();
 
   const config = useMemo(() => toConfig(advanced), [advanced]);
   const ranked = useMemo(() => rankSpecialties(specialties, weights, config), [specialties, weights, config]);
+  const top = ranked.find((r) => !r.result.excluded);
 
-  // Remember visited rooms, scroll to top, and move focus to the new scene's heading.
+  // Remember visited steps, scroll to top, and move focus to the new page's heading.
   useEffect(() => {
-    if (scene !== "gate" && scene !== "hall") setVisited((v) => (v.includes(scene) ? v : [...v, scene]));
+    if (scene !== "home") setVisited((v) => (v.includes(scene) ? v : [...v, scene]));
     window.scrollTo({ top: 0 });
     requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-scene-heading]")?.focus({ preventScroll: true }));
   }, [scene, setVisited]);
 
-  if (scene === "gate") {
-    return (
-      <>
-        <Backdrop candles={false} />
-        <main className="scene-in">
-          <Gate onEnter={() => go("hall")} />
-        </main>
-      </>
-    );
-  }
-
-  const roomIndex = ROOMS.findIndex((r) => r.id === scene);
-  const prev = roomIndex > 0 ? ROOMS[roomIndex - 1] : undefined;
-  const next = roomIndex >= 0 ? ROOMS[roomIndex + 1] : undefined;
+  const stepIndex = STEPS.findIndex((s) => s.id === scene);
+  const prev = stepIndex > 0 ? STEPS[stepIndex - 1] : undefined;
+  const next = stepIndex >= 0 ? STEPS[stepIndex + 1] : undefined;
 
   return (
-    <>
-      <Backdrop />
-      <div className="mx-auto min-h-dvh max-w-5xl px-4 pb-16">
-        <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3 sm:py-4">
-          <button type="button" onClick={() => go("gate")} className="flex items-center gap-2" aria-label="The Matching Hat: back to the castle gate">
-            <Hat className="h-9 w-9 [animation:none] sm:h-10 sm:w-10" />
-            <span className="font-fancy gold-text text-lg">The Matching Hat</span>
+    <div className="min-h-dvh">
+      <header className="sticky top-0 z-30 border-b border-black/5 bg-page/80 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+          <button type="button" onClick={() => go("home")} className="flex items-center gap-2 rounded-full pr-2" aria-label="The Matching Hat, home">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-white shadow-sm ring-1 ring-black/5">
+              <Hat still className="h-7 w-7" />
+            </span>
+            <span className="font-semibold tracking-tight">The Matching Hat</span>
           </button>
-          <nav aria-label="Castle map">
-            <ol className="flex flex-wrap items-center gap-0.5 text-xs sm:gap-1 sm:text-sm">
-              {[{ id: "hall" as SceneId, short: "Hall" }, ...ROOMS.map((r) => ({ id: r.id as SceneId, short: r.short }))].map(
-                (s, i) => (
-                  <li key={s.id} className="flex items-center gap-1">
-                    {i > 0 && <span aria-hidden="true" className="hidden text-gold-600 sm:inline">·</span>}
-                    <button
-                      type="button"
-                      onClick={() => go(s.id)}
-                      aria-current={scene === s.id ? "page" : undefined}
-                      className={`font-display rounded-full px-1.5 py-1 tracking-wide sm:px-2.5 transition-colors ${
-                        scene === s.id ? "bg-gold-400/30 text-ink-900" : "text-ink-500 hover:text-ink-900"
-                      }`}
-                    >
-                      {s.short}
-                    </button>
-                  </li>
-                )
-              )}
+
+          <nav aria-label="Steps" className="hidden md:block">
+            <ol className="flex items-center gap-1 rounded-full bg-white p-1 shadow-sm ring-1 ring-black/5">
+              {STEPS.map((s, i) => (
+                <li key={s.id}>
+                  <button
+                    type="button"
+                    onClick={() => go(s.id)}
+                    aria-current={scene === s.id ? "page" : undefined}
+                    className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+                      scene === s.id ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                    }`}
+                  >
+                    <span className={`tabular-nums ${scene === s.id ? "text-white/60" : "text-neutral-400"}`}>{i + 1}</span>
+                    {s.title}
+                  </button>
+                </li>
+              ))}
             </ol>
           </nav>
-        </header>
 
-        <main key={scene} className="scene-in pt-4">
-          {scene === "hall" && <Hall visited={visited} go={go} />}
-          {scene === "scales" && <Scales weights={weights} onChange={setWeights} onReset={() => setWeights(DEFAULT_WEIGHTS)} />}
-          {scene === "ledger" && <Ledger specialties={specialties} onChange={setSpecialties} onReset={() => setSpecialties(DEFAULT_SPECIALTIES)} />}
-          {scene === "grimoire" && <GrimoireRoom value={advanced} onChange={setAdvanced} />}
-          {scene === "ceremony" && <Ceremony ranked={ranked} weights={weights} advanced={advanced} onEditRules={() => go("grimoire")} />}
-        </main>
+          {scene === "home" ? (
+            <button type="button" onClick={() => go("scales")} className="btn-primary">
+              Get started
+            </button>
+          ) : (
+            <span className="hidden lg:block">
+              <MdDoBadge />
+            </span>
+          )}
+        </div>
 
-        {roomIndex >= 0 && (
-          <nav aria-label="Journey" className="mx-auto mt-12 flex max-w-3xl flex-wrap items-center justify-between gap-3">
-            <button type="button" onClick={() => go(prev ? prev.id : "hall")} className="btn-ghost rounded-full px-5 py-2">
-              ← {prev ? prev.title : "The Great Hall"}
+        {/* Compact step bar on phones */}
+        <nav aria-label="Steps" className="border-t border-black/5 md:hidden">
+          <ol className="mx-auto grid max-w-6xl grid-cols-4 gap-1 px-2 py-2">
+            {STEPS.map((s, i) => (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  onClick={() => go(s.id)}
+                  aria-current={scene === s.id ? "page" : undefined}
+                  className={`w-full whitespace-nowrap rounded-full px-1 py-1.5 text-[0.8rem] font-medium ${
+                    scene === s.id ? "bg-neutral-900 text-white" : "text-neutral-600"
+                  }`}
+                >
+                  <span className="sr-only">Step {i + 1}: </span>
+                  {s.title}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </header>
+
+      <main key={scene} className="scene-in mx-auto max-w-6xl px-4 pb-16 pt-6">
+        {scene === "home" && <Home visited={visited} go={go} weights={weights} top={top} />}
+        {scene === "scales" && <Scales weights={weights} onChange={setWeights} onReset={() => setWeights(DEFAULT_WEIGHTS)} />}
+        {scene === "ledger" && <Ledger specialties={specialties} onChange={setSpecialties} onReset={() => setSpecialties(DEFAULT_SPECIALTIES)} />}
+        {scene === "grimoire" && <GrimoireRoom value={advanced} onChange={setAdvanced} />}
+        {scene === "ceremony" && <Ceremony ranked={ranked} weights={weights} advanced={advanced} onEditRules={() => go("grimoire")} />}
+
+        {stepIndex >= 0 && (
+          <nav aria-label="Previous and next step" className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-between gap-3">
+            <button type="button" onClick={() => go(prev ? prev.id : "home")} className="btn-secondary">
+              ← {prev ? prev.title : "Home"}
             </button>
             {next ? (
-              <button type="button" onClick={() => go(next.id)} className="btn-gold rounded-full px-6 py-2.5">
-                Onward: {next.title} →
+              <button type="button" onClick={() => go(next.id)} className="btn-primary">
+                Next: {next.title}
+                {next.optional && " (optional)"} →
               </button>
             ) : (
-              <button type="button" onClick={() => go("hall")} className="btn-ghost rounded-full px-5 py-2">
-                Return to the Great Hall
+              <button type="button" onClick={() => go("home")} className="btn-secondary">
+                Back to home
               </button>
             )}
           </nav>
         )}
-      </div>
-    </>
+      </main>
+
+      <footer className="border-t border-black/5">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-neutral-500">
+          <span className="inline-flex items-center gap-2">
+            <Rod className="h-4 w-4 text-teal-700" />
+            St. Lin's Academy · For MD &amp; DO students
+          </span>
+          <span>A decision aid, not career advice. Your data stays in this browser.</span>
+        </div>
+      </footer>
+    </div>
   );
 }
