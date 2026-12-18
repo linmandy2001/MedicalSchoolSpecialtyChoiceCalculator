@@ -1,5 +1,5 @@
-export type SceneId = "home" | "scales" | "ledger" | "grimoire" | "ceremony";
-export type StepId = Exclude<SceneId, "home">;
+export type SceneId = "home" | "scales" | "ledger" | "grimoire" | "ceremony" | "loans";
+export type StepId = Exclude<SceneId, "home" | "loans">;
 
 export interface Step {
   id: StepId;
@@ -20,4 +20,4 @@ export const STEPS: Step[] = [
   { id: "ceremony", title: "Your match", blurb: "Hear the hat's verdict and see the full ranking.", mesh: "mesh-indigo", dark: true },
 ];
 
-export const SCENE_IDS: SceneId[] = ["home", ...STEPS.map((s) => s.id)];
+export const SCENE_IDS: SceneId[] = ["home", ...STEPS.map((s) => s.id), "loans"];

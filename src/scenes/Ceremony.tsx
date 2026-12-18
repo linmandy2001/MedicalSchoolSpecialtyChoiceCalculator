@@ -5,6 +5,7 @@ import type { Specialty } from "../defaults";
 import type { AdvancedState } from "../advanced";
 import { prefersReducedMotion } from "../magic/useTypewriter";
 import { RoomFrame } from "./RoomFrame";
+import { TRAINING_YEARS } from "../data/training";
 
 type Ranked = Specialty & { result: ScoreResult };
 
@@ -13,6 +14,8 @@ interface Props {
   weights: Weights;
   advanced: AdvancedState;
   onEditRules: () => void;
+  /** Open the loan calculator for a specialty with salary data. */
+  onLoans: (dataKey: string) => void;
 }
 
 function BreakdownBar({ result, name, onDark = false }: { result: ScoreResult; name: string; onDark?: boolean }) {
@@ -47,7 +50,7 @@ function BreakdownBar({ result, name, onDark = false }: { result: ScoreResult; n
 }
 
 /** Step 4: the hat thinks, then announces the ranking. */
-export function Ceremony({ ranked, weights, advanced, onEditRules }: Props) {
+export function Ceremony({ ranked, weights, advanced, onEditRules, onLoans }: Props) {
   const [phase, setPhase] = useState<"pondering" | "revealed">("pondering");
   const [round, setRound] = useState(0);
 
@@ -109,6 +112,11 @@ export function Ceremony({ ranked, weights, advanced, onEditRules }: Props) {
               <div className="mx-auto mt-6 max-w-lg rounded-2xl bg-white/10 p-4 text-left ring-1 ring-white/20 backdrop-blur">
                 <BreakdownBar result={winner.result} name={winner.name} onDark />
               </div>
+              {winner.dataKey && TRAINING_YEARS[winner.dataKey] && (
+                <button type="button" onClick={() => onLoans(winner.dataKey!)} className="btn-secondary mt-5">
+                  When would I pay off my loans? →
+                </button>
+              )}
             </div>
           ) : (
             <button type="button" onClick={onEditRules} className="btn-secondary">

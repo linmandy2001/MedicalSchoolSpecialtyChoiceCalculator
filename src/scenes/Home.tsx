@@ -104,6 +104,28 @@ export function Home({ visited, go, weights, top }: Props) {
           })}
         </ol>
       </section>
+
+      <section aria-labelledby="loans-heading">
+        <h2 id="loans-heading" className="text-sm font-medium text-neutral-500">
+          Reference
+        </h2>
+        <button
+          type="button"
+          onClick={() => go("loans")}
+          className="card group mt-3 flex w-full flex-col gap-4 p-2 text-left transition-transform hover:-translate-y-0.5 sm:flex-row sm:items-stretch"
+        >
+          <div className="mesh-mint flex items-end rounded-[1.1rem] p-4 sm:w-56">
+            <span className="text-3xl font-semibold tracking-tight">$ → 0</span>
+          </div>
+          <div className="flex-1 p-3">
+            <p className="text-lg font-semibold tracking-tight">Loan calculator &amp; cheat sheet</p>
+            <p className="mt-1 text-sm text-neutral-600">
+              Enter what you owe and see the age each specialty pays off its loans, hits $1M net worth, and where it stands at 50.
+            </p>
+            <span className="mt-3 inline-block text-sm font-medium text-neutral-900 group-hover:underline">Open →</span>
+          </div>
+        </button>
+      </section>
     </div>
   );
 }

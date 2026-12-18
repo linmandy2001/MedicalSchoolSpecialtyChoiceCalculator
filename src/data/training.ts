@@ -1,0 +1,27 @@
+// Typical years of residency (plus required fellowship) after med school, by
+// specialty. These are the usual program lengths (ACGME-accredited training,
+// including any required preliminary/intern year); some programs run longer,
+// and research years are common in competitive fields. Keys match defaults.ts.
+export const TRAINING_YEARS: Record<string, { years: number; note?: string }> = {
+  Anesthesiology: { years: 4 },
+  "Cardiology (via Internal Medicine)": { years: 6, note: "3 years internal medicine + 3 years cardiology fellowship" },
+  Dermatology: { years: 4, note: "Includes intern year" },
+  "Diagnostic Radiology": { years: 5, note: "Includes intern year" },
+  "Emergency Medicine": { years: 3, note: "Some programs are 4 years" },
+  "Family Medicine": { years: 3 },
+  "General Surgery": { years: 5, note: "Many add 1-2 research years" },
+  "Internal Medicine": { years: 3 },
+  Neurology: { years: 4, note: "Includes intern year" },
+  Neurosurgery: { years: 7 },
+  "Obstetrics and Gynecology": { years: 4 },
+  Ophthalmology: { years: 4, note: "Includes intern year" },
+  "Orthopaedic Surgery": { years: 5 },
+  "Otolaryngology (ENT)": { years: 5 },
+  Pathology: { years: 4 },
+  Pediatrics: { years: 3 },
+  "Physical Medicine and Rehabilitation": { years: 4, note: "Includes intern year" },
+  "Plastic Surgery": { years: 6, note: "Integrated programs" },
+  Psychiatry: { years: 4 },
+  "Radiation Oncology": { years: 5, note: "Includes intern year" },
+  Urology: { years: 5 },
+};

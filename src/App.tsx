@@ -10,6 +10,8 @@ import { Scales } from "./scenes/Scales";
 import { Ledger } from "./scenes/Ledger";
 import { GrimoireRoom } from "./scenes/GrimoireRoom";
 import { Ceremony } from "./scenes/Ceremony";
+import { Loans } from "./scenes/Loans";
+import { DEFAULT_LOAN_SETTINGS, isLoanSettings, type LoanSettings } from "./loans";
 import { SCENE_IDS, STEPS, type SceneId } from "./scenes/scenes";
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
@@ -45,6 +47,7 @@ export default function App() {
   // Salary comes from real-world data unless the student chose their own number.
   const specialties = useMemo(() => withData(storedSpecialties), [storedSpecialties]);
   const [advanced, setAdvanced] = useLocalStorage<AdvancedState>("sc.advanced.v1", DEFAULT_ADVANCED, isAdvanced);
+  const [loanSettings, setLoanSettings] = useLocalStorage<LoanSettings>("sc.loans.v1", DEFAULT_LOAN_SETTINGS, isLoanSettings);
   const [visitedRaw, setVisited] = useLocalStorage<string[]>("sc.visited.v1", [], isStringList);
   const visited = visitedRaw.filter((s): s is SceneId => SCENE_IDS.includes(s as SceneId));
   const [scene, go] = useScene();
@@ -55,7 +58,7 @@ export default function App() {
 
   // Remember visited steps, scroll to top, and move focus to the new page's heading.
   useEffect(() => {
-    if (scene !== "home") setVisited((v) => (v.includes(scene) ? v : [...v, scene]));
+    if (scene !== "home" && scene !== "loans") setVisited((v) => (v.includes(scene) ? v : [...v, scene]));
     window.scrollTo({ top: 0 });
     requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-scene-heading]")?.focus({ preventScroll: true }));
   }, [scene, setVisited]);
@@ -95,15 +98,27 @@ export default function App() {
             </ol>
           </nav>
 
-          {scene === "home" ? (
-            <button type="button" onClick={() => go("scales")} className="btn-primary">
-              Get started
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => go("loans")}
+              aria-current={scene === "loans" ? "page" : undefined}
+              className={`${scene === "home" ? "hidden sm:inline-flex" : "inline-flex"} items-center rounded-full px-3 py-1.5 text-sm font-medium ring-1 transition-colors ${
+                scene === "loans" ? "bg-neutral-900 text-white ring-neutral-900" : "bg-white text-neutral-700 ring-black/10 hover:text-neutral-900"
+              }`}
+            >
+              Loan calculator
             </button>
-          ) : (
-            <span className="hidden lg:block">
-              <MdDoBadge />
-            </span>
-          )}
+            {scene === "home" ? (
+              <button type="button" onClick={() => go("scales")} className="btn-primary">
+                Get started
+              </button>
+            ) : (
+              <span className="hidden xl:block">
+                <MdDoBadge />
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Compact step bar on phones */}
@@ -133,7 +148,19 @@ export default function App() {
         {scene === "scales" && <Scales weights={weights} onChange={setWeights} onReset={() => setWeights(DEFAULT_WEIGHTS)} />}
         {scene === "ledger" && <Ledger specialties={specialties} onChange={setSpecialties} onReset={() => setSpecialties(DEFAULT_SPECIALTIES)} />}
         {scene === "grimoire" && <GrimoireRoom value={advanced} onChange={setAdvanced} />}
-        {scene === "ceremony" && <Ceremony ranked={ranked} weights={weights} advanced={advanced} onEditRules={() => go("grimoire")} />}
+        {scene === "ceremony" && (
+          <Ceremony
+            ranked={ranked}
+            weights={weights}
+            advanced={advanced}
+            onEditRules={() => go("grimoire")}
+            onLoans={(key) => {
+              setLoanSettings((s) => ({ ...s, selected: key }));
+              go("loans");
+            }}
+          />
+        )}
+        {scene === "loans" && <Loans value={loanSettings} onChange={setLoanSettings} suggested={top?.dataKey} />}
 
         {stepIndex >= 0 && (
           <nav aria-label="Previous and next step" className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-between gap-3">

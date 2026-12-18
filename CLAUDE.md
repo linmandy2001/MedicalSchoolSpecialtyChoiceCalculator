@@ -27,6 +27,8 @@ Vite + React + TypeScript + Tailwind. No backend. State in localStorage. Deploy 
    - A "Use my preset" button that loads `MANDY_STYLE_CONFIG`.
    Default is `DEFAULT_CONFIG` (plain weighted sum) so the basic experience stays simple.
 
+5. **Loan calculator (reference page, `#loans`, not one of the four steps).** The student enters loans, interest rate, graduation age, residency payments, share of attending pay set aside and investment return. A chart shows net worth by age for one specialty (payoff and $1M markers), and a printable cheat sheet compares every specialty with salary data. Math lives in `src/finance.ts` (pure); typical training years in `src/data/training.ts`. Not part of the ranking. Ignores taxes, raises and forgiveness, and says so on screen.
+
 ## Rules
 - All scoring goes through `scoreSpecialty` / `rankSpecialties`. No scoring math in components.
 - Keep scoring logic pure and separate from UI so more economics concepts can be added later (new curve types, new filter types) without touching components.
