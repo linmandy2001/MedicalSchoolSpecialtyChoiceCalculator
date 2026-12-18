@@ -1,0 +1,36 @@
+# Specialty Chooser
+
+A web app that helps med students choose a specialty with a weighted decision matrix.
+
+## Stack
+Vite + React + TypeScript + Tailwind. No backend. State in localStorage. Deploy to Vercel (static build, `npm run build`, output `dist`).
+
+## Setup
+1. Scaffold the Vite React TS project and add Tailwind.
+2. Put `scoring.ts` (attached, already written and tested) at `src/scoring.ts`. Do not rewrite it. Build the UI around it.
+
+## Criteria (each rated 1-10 per specialty)
+- Passion
+- Lifestyle
+- Salary
+- Prestige
+- Investment time and path (training length, match difficulty, and risk; 10 = easiest, shortest, lowest risk)
+
+## Screens
+1. **Weights.** One slider per criterion. Show live percentages that always total 100%. Use `normalizeWeights` from scoring.ts.
+2. **Ratings.** Grid of specialties (rows) by criteria (columns), editable. Pre-fill about 20 specialties with sample ratings, clearly labeled as editable defaults, not facts.
+3. **Results.** Ranked list from `rankSpecialties`. Show each total (0-100) and a per-criterion breakdown bar so students see why a specialty ranked where it did. Show excluded specialties in a separate section below, with the `reasons` text.
+4. **Advanced (collapsed by default).** Toggles that feed the `config` argument:
+   - Must-have filter, for example "Lifestyle at least 7, unless Salary is 10". Maps to `filters`.
+   - Salary threshold curve. Maps to `curves.salary` with `{ type: "threshold", at, floor }`.
+   - A "Use my preset" button that loads `MANDY_STYLE_CONFIG`.
+   Default is `DEFAULT_CONFIG` (plain weighted sum) so the basic experience stays simple.
+
+## Rules
+- All scoring goes through `scoreSpecialty` / `rankSpecialties`. No scoring math in components.
+- Keep scoring logic pure and separate from UI so more economics concepts can be added later (new curve types, new filter types) without touching components.
+- Mobile-friendly and keyboard accessible.
+- Add a short note on the Results screen that rankings come from the student's own inputs and are a decision aid, not advice.
+
+## Later (do not build yet)
+More economics concepts: diminishing marginal utility, opportunity cost of training years, risk-adjusted value, indifference points ("what would it take to change your mind").
