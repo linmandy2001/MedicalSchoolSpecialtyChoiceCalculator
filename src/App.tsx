@@ -183,10 +183,12 @@ export default function App() {
 
       <footer className="border-t border-black/5">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-neutral-500">
-          <span className="inline-flex items-center gap-2">
-            <Rod className="h-4 w-4 text-teal-700" />
-            St. Lin's Academy · For MD &amp; DO students
-          </span>
+          <p className="flex max-w-xl items-start gap-2">
+            <Rod className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
+            <span>
+              Developed by Mandy Lin, a Software Engineer and Businesswoman, who knows absolutely nothing about Medical School or Medical Careers.
+            </span>
+          </p>
           <span>A decision aid, not career advice. Your data stays in this browser.</span>
         </div>
       </footer>
