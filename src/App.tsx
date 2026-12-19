@@ -186,7 +186,7 @@ export default function App() {
           <p className="flex max-w-xl items-start gap-2">
             <Rod className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
             <span>
-              Developed by Mandy Lin, a Software Engineer and Businesswoman, who knows absolutely nothing about Medical School or Medical Careers.
+              Developed by Mandy Lin, a Software Engineer and Businesswoman, who knows absolutely nothing about Medical School or Medical Careers. Development of specialty choice formula advised and created by her peers in the medical field.
             </span>
           </p>
           <span>A decision aid, not career advice. Your data stays in this browser.</span>
